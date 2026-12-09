@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+
+case "$1" in
+remove|purge)
+    if command -v udevadm >/dev/null 2>&1; then
+        udevadm control --reload-rules ||
+            echo 'OpticBook 4800: reload udev rules before reconnecting at rest.' >&2
+    fi
+    ;;
+esac
+# No automatic removal of the trusted state directory or scanner group.
+#DEBHELPER#
+exit 0

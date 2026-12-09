@@ -1,0 +1,25 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+
+if [ "$1" = configure ]; then
+    if ! getent group opticbook4800 >/dev/null; then
+        groupadd --system opticbook4800
+    fi
+    gid=$(getent group opticbook4800 | cut -d: -f3)
+    # The same provisioning code as the source installer: preserve the
+    # trusted lock inode and diagnostics, and reject legacy/insecure state.
+    python3 /usr/lib/opticbook4800/provision_scanner_state.py /var/lib/opticbook4800 "$gid"
+    if command -v udevadm >/dev/null 2>&1; then
+        # Reapply permissions to an already connected scanner, without a USB
+        # reset or a device-wide trigger. All scanner clients must be closed.
+        if ! udevadm control --reload-rules ||
+           ! udevadm trigger --action=change --subsystem-match=usb \
+                --attr-match=idVendor=07b3 --attr-match=idProduct=1301 --settle; then
+            echo 'OpticBook 4800: could not refresh USB permissions; reconnect the scanner at rest after udev is running.' >&2
+        fi
+    fi
+fi
+
+#DEBHELPER#
+exit 0

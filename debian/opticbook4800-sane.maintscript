@@ -1,0 +1,2 @@
+rm_conffile /etc/udev/rules.d/70-opticbook4800.rules 0.1.0~pre1-3~
+rm_conffile /etc/udev/rules.d/99-opticbook4800.rules 0.1.0~pre1-3~

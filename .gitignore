@@ -1,0 +1,44 @@
+# Potentially sensitive packet captures: keep local
+*.pcapng
+*.pcap
+*.usbpcap
+captures/raw/
+captures/private/
+
+# Proprietary driver binaries and personal scans stay out by default.
+*.dll
+*.sys
+*.exe
+
+# Manufacturer manuals and original images may be copyrighted
+*.pdf
+
+# Secrets, virtual environments and generated files
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+
+# Persistent local diagnostic binaries (never commit)
+build/
+
+# Stale root-level outputs from early trial builds; use build/ instead.
+/scan300_probe
+/scan300_trial
+/button-watch
+
+# Debian package build products (source metadata stays tracked).
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/*.substvars
+/debian/*.debhelper.log
+/debian/*.debhelper
+/debian/opticbook4800-sane/
+/obj-*/

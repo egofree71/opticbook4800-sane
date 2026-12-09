@@ -1,0 +1,57 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+
+# The existing lock must not be busy before replacing the library. This
+# check does not reserve it across package-manager phases; close all clients.
+case "$1" in
+install|upgrade)
+    if command -v systemctl >/dev/null 2>&1; then
+        unit=opticbook4800-buttons.service
+        status=$(systemctl is-enabled "$unit" 2>/dev/null) || true
+        if systemctl is-active --quiet "$unit" 2>/dev/null ||
+           [ "$status" = enabled ] || [ "$status" = enabled-runtime ]; then
+            echo "OpticBook 4800: retire $unit at verified rest before installing." >&2
+            exit 1
+        fi
+    fi
+    # Reject known legacy motion records before dpkg can replace the library.
+    # The shared provisioner repeats this check at configure and validates trust.
+    state=/var/lib/opticbook4800
+    if [ -L "$state" ] || { [ -e "$state" ] && [ ! -d "$state" ]; }; then
+        echo 'OpticBook 4800: invalid state directory; resolve installation first.' >&2
+        exit 1
+    fi
+    if [ -d "$state" ]; then
+        old="$state/motion-trial.journal"
+        if [ -e "$old" ] || [ -L "$old" ]; then
+            if [ -L "$old" ] || [ ! -d "$old" ] ||
+               [ -n "$(find "$old" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+                echo 'OpticBook 4800: legacy records detected; resolve legacy state first.' >&2
+                exit 1
+            fi
+        fi
+        for old in "$state"/scan300-trial.journal* "$state"/motion-trial.trace* \
+                   "$state"/scanner.log* "$state"/.scan-journal-*; do
+            if [ -e "$old" ] || [ -L "$old" ]; then
+                echo 'OpticBook 4800: legacy records detected; resolve legacy state first.' >&2
+                exit 1
+            fi
+        done
+    fi
+    lock=/var/lib/opticbook4800/scanner.lock
+    if [ -e "$lock" ] || [ -L "$lock" ]; then
+        if [ ! -f "$lock" ] || [ -L "$lock" ]; then
+            echo 'OpticBook 4800: invalid scanner lock; resolve installation first.' >&2
+            exit 1
+        fi
+        if ! (flock -xn 9) 9<"$lock"; then
+            echo 'OpticBook 4800: scanner lock busy; close frontends and wait for rest.' >&2
+            exit 1
+        fi
+    fi
+    ;;
+esac
+
+#DEBHELPER#
+exit 0

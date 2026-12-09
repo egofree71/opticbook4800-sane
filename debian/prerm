@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+set -e
+
+# Keep the existing scanner lock, group and logs even on purge. Refuse
+# removal/upgrade while a cooperating scanner client holds the lock.
+case "$1" in
+remove|upgrade|deconfigure)
+    lock=/var/lib/opticbook4800/scanner.lock
+    if [ -e "$lock" ] || [ -L "$lock" ]; then
+        if [ ! -f "$lock" ] || [ -L "$lock" ]; then
+            echo 'OpticBook 4800: invalid scanner lock; resolve installation first.' >&2
+            exit 1
+        fi
+        if ! (flock -xn 9) 9<"$lock"; then
+            echo 'OpticBook 4800: scanner lock busy; close frontends and wait for rest.' >&2
+            exit 1
+        fi
+    fi
+    ;;
+esac
+
+#DEBHELPER#
+exit 0

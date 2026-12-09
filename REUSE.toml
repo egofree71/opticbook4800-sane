@@ -1,0 +1,28 @@
+version = 1
+
+# Original backend library; preserve any third-party notices on future imports.
+[[annotations]]
+path = ["sane/backend/**", "sane/standalone/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Philippe De Pol"
+SPDX-License-Identifier = "GPL-2.0-or-later WITH SANE-exception"
+
+# Independent programs, tests, build and installation files, project documents.
+# These annotations do not authorize publication of third-party material.
+[[annotations]]
+path = [
+    ".gitignore",
+    ".github/**",
+    "Makefile",
+    "README.md",
+    "debian/**",
+    "rpm/**",
+    "docs/*.md",
+    "docs/upstream/**",
+    "sane/udev/**",
+    "tests/**",
+    "tools/**",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Philippe De Pol"
+SPDX-License-Identifier = "GPL-2.0-or-later"

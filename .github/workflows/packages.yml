@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Linux packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Distribution to validate (all = both packages and full matrix)
+        type: choice
+        default: deb13
+        options:
+          - deb13
+          - deb12
+          - ubuntu24.04
+          - ubuntu26.04
+          - fc44
+          - fc45
+          - suse.tw
+          - all
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        default: all
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: packages-${{ github.workflow }}-${{ github.ref }}-${{ inputs.target || 'all' }}-${{ github.workflow == 'Prepare release' && github.run_id || 'ci' }}
+  cancel-in-progress: true
+
+jobs:
+  build-reference:
+    # Private repositories use explicit dispatch to conserve their runner quota.
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        # Build only the reference package needed by the selected target.
+        target: ${{ fromJSON(github.event_name != 'workflow_dispatch' && '["deb12","fc44"]' || inputs.target == 'all' && '["deb12","fc44"]' || contains(fromJSON('["deb12","deb13","ubuntu24.04","ubuntu26.04"]'), inputs.target) && '["deb12"]' || '["fc44"]') }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          path: source
+      - name: Build and test in distribution containers
+        env:
+          TARGET: ${{ matrix.target }}
+        run: bash source/tools/ci_packages.sh run "$TARGET"
+      - name: Upload tested binary and build record
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: opticbook4800-sane-${{ matrix.target }}
+          path: ci-output/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  cross-install:
+    needs: build-reference
+    if: github.event_name != 'workflow_dispatch' || (inputs.target != 'deb12' && inputs.target != 'fc44')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.target != 'all' && format('["{0}"]', inputs.target) || '["deb13","ubuntu24.04","ubuntu26.04","fc45","suse.tw"]') }}
+    steps:
+      - name: Check out test harness
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+          path: source
+      - name: Retrieve original tested package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ORIGIN: ${{ contains(fromJSON('["deb13","ubuntu24.04","ubuntu26.04"]'), matrix.target) && 'deb12' || 'fc44' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The two reference builds belong to this run and its fixed commit.
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name "opticbook4800-sane-$ORIGIN" --dir original
+          [[ $(cat original/source-commit.txt) == "$GITHUB_SHA" ]]
+          (cd original && sha256sum --strict --check SHA256SUMS)
+          printf 'Source run: %s\nSource commit: %s\n' "$GITHUB_RUN_ID" "$GITHUB_SHA"
+      - name: Install and exercise original binary on another distribution
+        env:
+          TARGET: ${{ matrix.target }}
+        run: bash source/tools/ci_packages.sh cross "$TARGET"

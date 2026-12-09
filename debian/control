@@ -1,0 +1,16 @@
+Source: opticbook4800-sane
+Section: graphics
+Priority: optional
+Maintainer: Philippe De Pol <opticbook4800.linux@gmail.com>
+Build-Depends: debhelper-compat (= 13), g++, pkg-config, python3, libsane-dev, libusb-1.0-0-dev
+Standards-Version: 4.6.2
+Rules-Requires-Root: no
+Homepage: https://github.com/egofree71/opticbook4800-sane
+
+Package: opticbook4800-sane
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, python3, passwd, udev, sane-utils
+Breaks: opticbook4800-book-scan (<< 0.1.68)
+Description: SANE backend for the Plustek OpticBook 4800
+ Independent USB scanner backend for color, grayscale and lineart
+ acquisitions, selected areas and front-panel button sensors.

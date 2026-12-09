@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Explicit group fallback for headless access; local sessions use the early
+# uaccess tag. No access for other users through the base USB mode.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="07b3", ATTR{idProduct}=="1301", GROUP:="opticbook4800", MODE:="0660"

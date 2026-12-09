@@ -1,0 +1,121 @@
+.\" SPDX-License-Identifier: GPL-2.0-or-later
+.TH "sane\-opticbook4800" "5" "7 December 2026" "OpticBook 4800" "SANE Scanner Access Now Easy"
+.SH NAME
+sane\-opticbook4800 \- SANE backend for the Plustek OpticBook 4800 book scanner
+.SH DESCRIPTION
+The
+.B sane\-opticbook4800
+backend provides access to the Plustek OpticBook 4800 USB flatbed book scanner
+(vendor ID 0x07b3, product ID 0x1301, Genesys Logic GL845).
+It is an independent backend, not an extension of
+.BR sane\-genesys (5).
+Only this scanner model is supported. The backend has been exercised on Linux;
+other operating systems and hardware revisions have not been independently
+qualified.
+.PP
+Color, Gray and Lineart are available at integer resolutions from 100 to 1200
+DPI. Lineart is produced by thresholding the gray acquisition on the host.
+Both full-platen and selected-area acquisitions are supported. Calibration
+may be reused within a compatible session. The backend returns image data
+progressively and verifies return to rest separately from image completion.
+.SH OPTIONS
+Use
+.B scanimage \-\-help \-d opticbook4800:opticbook4800
+for the options available from the installed backend.
+.TP
+.B \-\-mode Color|Gray|Lineart
+Select color, grayscale or packed one-bit grayscale output. The default is
+Color. Earlier versions used the string "Black & White" instead of Lineart.
+.TP
+.B \-\-resolution
+Integer resolution in DPI (100 through 1200; default 300).
+.TP
+.B \-l, \-t, \-x, \-y
+Scan area in millimeters, as exposed by
+.BR scanimage (1).
+Each dimension of the selected rectangle must be at least 12.7 mm.
+.TP
+.B \-\-threshold
+Fixed Lineart threshold, from 0 to 255 (default 129). Samples below the
+threshold become black. Available only when adaptive thresholding is disabled
+in Lineart mode.
+.TP
+.B \-\-adaptive\-threshold
+Enable local adaptive thresholding in Lineart mode (default off).
+.TP
+.B \-\-preview
+Preview hint; the selected resolution, mode and area are still acquired.
+.SH BUTTONS AND POWER MANAGEMENT
+The read-only options
+.BR button\-color ,
+.BR button\-gray ,
+.B button\-bw
+and
+.B button\-delete
+report front-panel presses. A polling frontend decides what action to take;
+the backend does not save or delete files in response to a button.
+.PP
+The backend also exposes the read-only options
+.BR scan\-busy ,
+.BR last\-cycle\-failed ,
+.B scanner\-present
+and
+.BR scanner\-connection .
+A false scan-busy value is not proof of hardware health or HOME after an error.
+Check the completed cycle outcome after the worker stops. USB presence is
+not proof of exclusive access or hardware readiness.
+.PP
+The SANE button options
+.B standby\-arm
+and
+.B standby\-disarm
+control the firmware standby timer at recognized rest. The frontend owns the
+standby policy. If the USB device disappears in deep standby, wake the
+scanner with a physical button.
+.SH CONFIGURATION
+For the standalone distribution, use the supplied installer to register the
+backend, set USB access permissions and provision its shared lock. The
+backend identifies the supported scanner by USB ID; no per-device
+configuration file is required. The SANE loader entry is
+.BR opticbook4800 .
+On a systemd/logind desktop, the active local session is granted USB access
+by udev. Headless use can be authorized through the opticbook4800 group.
+Run scanning applications as an ordinary user. Close competing frontends
+and button pollers before use.
+.SH FILES
+.TP
+.I /etc/sane.d/dll.d/opticbook4800
+Loader registration installed by the standalone installer.
+.TP
+.I /var/lib/opticbook4800/scanner.lock
+Shared interprocess lock. The installer provisions it; do not remove or
+replace it while scanner software is running.
+.TP
+.I /var/lib/opticbook4800/logs/scanner.log
+Optional shared persistent diagnostic log for members of the scanner group
+(not an admission or recovery authority).
+.TP
+.I $XDG_STATE_HOME/opticbook4800/scanner.log
+Private diagnostic fallback if the shared log is unavailable; by default
+.IR ~/.local/state/opticbook4800/scanner.log .
+.SH ENVIRONMENT
+.TP
+.B SANE_DEBUG_OPTICBOOK4800
+Console verbosity: 0 errors, 1 warnings (default), 2 information, 3 debug.
+Important errors remain visible at all settings. Normal scanning is quiet
+at the default level.
+.SH LIMITATIONS
+Normal cancellation waits for the scanner to return to rest; it is not an
+emergency stop. Wait until the cycle finishes before closing or restarting
+an acquisition. An uncertain hardware state requires the documented
+recovery procedure. Do not force a HOME movement or bypass the lock.
+.PP
+The standalone installation and Linux-specific lifetime and locking policy
+have not yet been adapted to an official SANE distribution. The external
+backend description does not imply that the backend is included in SANE.
+.SH SEE ALSO
+.BR sane (7),
+.BR scanimage (1),
+.BR sane\-dll (5)
+.PP
+Project documentation: README.md, docs/HARDWARE.md and docs/DEVELOPMENT.md.

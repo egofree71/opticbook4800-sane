@@ -1,0 +1,126 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+name: Prepare release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prepare-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.request.outputs.version }}
+    steps:
+      - name: Check out selected source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Test release asset collector
+        run: python3 -m unittest discover -s tools -p test_collect_release_assets.py -q
+      - name: Validate release request
+        id: request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          [[ $GITHUB_REPOSITORY == egofree71/opticbook4800-sane ]] || { echo 'Unsupported release repository.' >&2; exit 1; }
+          [[ $GITHUB_REF_TYPE == branch ]] || { echo 'Select a source branch, not a tag.' >&2; exit 1; }
+          [[ $private == true || $GITHUB_REF_NAME == main ]] || { echo 'Public releases must use main.' >&2; exit 1; }
+          read -r package native_version _ < debian/changelog
+          [[ $package == opticbook4800-sane && $native_version =~ ^\([0-9]+\.[0-9]+\.[0-9]+(~pre[0-9]+)?-[0-9]+\)$ ]] || {
+            echo 'Unsupported package name or version in debian/changelog.' >&2; exit 1;
+          }
+          VERSION="v${native_version:1:-1}"
+          VERSION=${VERSION/\~pre/-pre}
+          echo "Release tag: $VERSION"
+          printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
+          printf 'Release tag: `%s`\n' "$VERSION" >> "$GITHUB_STEP_SUMMARY"
+          # Read-only token may not see drafts; the write job checks again.
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq ".[] | select(.tag_name == \"$VERSION\") | .id")
+          [[ -z $existing ]] || { echo 'Release already exists; do not overwrite it.' >&2; exit 1; }
+          if tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" --jq .object.sha); then
+            [[ $tag_sha == "$GITHUB_SHA" ]] || {
+              echo 'Existing tag does not point to the selected commit.' >&2; exit 1;
+            }
+          fi
+
+  packages:
+    needs: validate
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/packages.yml
+    with:
+      target: all
+
+  draft-release:
+    needs: [validate, packages]
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out tested source
+        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Collect and verify tested packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --pattern 'opticbook4800-sane-*' --dir artifacts
+          commit=$(git rev-parse HEAD)
+          [[ $commit == "$GITHUB_SHA" ]]
+          python3 tools/collect_release_assets.py artifacts release-assets "$VERSION" "$commit"
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Visibility can change while the matrix is running.
+          private=$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)
+          [[ $GITHUB_REPOSITORY == egofree71/opticbook4800-sane ]] || { echo 'Unsupported release repository.' >&2; exit 1; }
+          [[ $GITHUB_REF_TYPE == branch ]] || { echo 'Select a source branch, not a tag.' >&2; exit 1; }
+          [[ $private == true || $GITHUB_REF_NAME == main ]] || { echo 'Public releases must use main.' >&2; exit 1; }
+          # Include existing drafts in the collision check; fail closed on API errors.
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq ".[] | select(.tag_name == \"$VERSION\") | .id")
+          [[ -z $existing ]] || { echo 'Release already exists; do not overwrite it.' >&2; exit 1; }
+          # Pin the tag to the tested commit. Never move or overwrite a tag.
+          if ! tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" --jq .object.sha); then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" >/dev/null
+            tag_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" --jq .object.sha)
+          fi
+          [[ $tag_sha == "$GITHUB_SHA" ]]
+          flags=()
+          if [[ $VERSION == *-pre* ]]; then flags+=(--prerelease); fi
+          # Include both metadata files, not just the two package digests.
+          (cd release-assets && sha256sum -- *) | LC_ALL=C sort > expected-assets.txt
+          [[ $(wc -l < expected-assets.txt) == 4 ]]
+          trap 'echo "Release preparation failed. Do not publish any incomplete draft; inspect and delete only the failed draft before retrying." >&2' ERR
+          gh release create "$VERSION" release-assets/* \
+            --verify-tag --draft --generate-notes "${flags[@]}"
+          draft_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" \
+            --jq ".[] | select(.tag_name == \"$VERSION\" and .draft == true) | .id")
+          [[ $draft_id =~ ^[0-9]+$ ]] || { echo 'Expected exactly one draft; do not publish.' >&2; exit 1; }
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$draft_id/assets" \
+            --jq '.[] | "\(if .state == "uploaded" and (.digest // "" | startswith("sha256:")) then .digest[7:] else "INVALID" end)  \(.name)"' \
+            | LC_ALL=C sort > uploaded-assets.txt
+          diff -u expected-assets.txt uploaded-assets.txt
+          printf 'Verified all four draft assets for `%s`. Review before publication.\n' "$VERSION" >> "$GITHUB_STEP_SUMMARY"

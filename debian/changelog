@@ -1,0 +1,33 @@
+opticbook4800-sane (0.1.0~pre1-5) unstable; urgency=medium
+
+  * Prepare the standalone distribution source tree and public regression suite.
+
+ -- Philippe De Pol <opticbook4800.linux@gmail.com>  Wed, 09 Dec 2026 22:00:00 +0000
+
+opticbook4800-sane (0.1.0~pre1-4) unstable; urgency=medium
+
+  * Distribute one Debian 12 DEB and one Fedora 44 RPM, validated across
+    seven Linux environments. Keep reference-build metadata intact.
+
+ -- Philippe De Pol <opticbook4800.linux@gmail.com>  Wed, 09 Dec 2026 17:00:00 +0000
+
+opticbook4800-sane (0.1.0~pre1-3) unstable; urgency=medium
+
+  * Install vendor udev rules under /usr/lib, preserving their ordering.
+  * Apply distribution build hardening while retaining -O1 and disabling LTO.
+  * Declare incompatibility with older packaged Book Scan versions.
+
+ -- Philippe De Pol <opticbook4800.linux@gmail.com>  Tue, 08 Dec 2026 17:00:00 +0000
+
+opticbook4800-sane (0.1.0~pre1-2) unstable; urgency=medium
+
+  * Enable local desktop scanner access via udev/logind without group setup.
+  * Preserve the shared lock inode and provide private diagnostic fallback.
+
+ -- Philippe De Pol <opticbook4800.linux@gmail.com>  Tue, 08 Dec 2026 11:00:00 +0000
+
+opticbook4800-sane (0.1.0~pre1-1) unstable; urgency=medium
+
+  * Initial standalone Debian package preparation.
+
+ -- Philippe De Pol <opticbook4800.linux@gmail.com>  Mon, 07 Dec 2026 17:00:00 +0000
