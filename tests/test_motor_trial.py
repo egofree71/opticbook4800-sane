@@ -36,7 +36,7 @@ class MotorTableTests(unittest.TestCase):
                     self.assertEqual(periods[0], 30864)
                     self.assertEqual(periods[-1], cap)
                     n = stepno * 4
-                    # Recovered arithmetic (RE-MEMORY-01): FWDSTEP=128,
+                    # Recovered arithmetic (HARDWARE.md, SDRAM and flow control): FWDSTEP=128,
                     # STEPTIM=2, TGTIME=0, line period 11000.
                     lines = (sum(periods[:n]) + 128 * periods[n - 1] + 11000) // 11000
                     self.assertEqual(lines, expected_lines)

@@ -112,7 +112,7 @@ std::string pair_text(const StagePair& pair) {
     return text;
 }
 
-// Hardware gray (docs/HARDWARE.md, "Scan modes at 300 dpi"): the RGB
+// Hardware gray (docs/IMAGE_PIPELINE.md, SANE presentation): the RGB
 // calibration unchanged, then the Windows gray layout, positioning and main
 // bytes. Every other host write, upload, AFE word and action is identical.
 void gray() {
@@ -214,7 +214,7 @@ bool contains_batch(const std::vector<std::string>& log, const char* windows) {
 }
 
 // Full platen at 150 dpi. Expected batches: observed (USB, Windows
-// full-platen RGB 150 dpi, 2026-11-20), pair for pair; the
+// full-platen RGB 150 dpi), pair for pair; the
 // main batch without its leading REG02=0x30, sent alone by the port.
 void dpi150() {
     Run scan;
@@ -278,8 +278,7 @@ void dpi150() {
 }
 
 // Full platen at 100 dpi. Expected batches: observed (USB, Windows cold
-// 100-dpi capture of 2026-11-21, scanner powered on with Book Pavilion
-// running), pair for pair; the main batch without its leading REG02=0x30,
+// 100-dpi acquisition, cold attachment), pair for pair; the main batch without its leading REG02=0x30,
 // sent alone by the port. The gray bytes are derived (docs/HARDWARE.md).
 void dpi100() {
     Run full;
@@ -361,9 +360,9 @@ void dpi100() {
 }
 
 // Full platen at 600 dpi. Expected batches: observed (USB, Windows
-// full-platen RGB 600 dpi, 2026-11-20), pair for pair; the
+// full-platen RGB 600 dpi), pair for pair; the
 // main batch without its leading REG02=0x30, sent alone by the port. The
-// gray bytes are derived (docs/HARDWARE.md, "Resolutions").
+// gray bytes are derived (docs/HARDWARE.md, Custom resolutions).
 void dpi600() {
     Run scan;
     scan.area = ScanProfile::FULL_PLATEN_600;

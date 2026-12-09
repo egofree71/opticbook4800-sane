@@ -18,7 +18,7 @@ path = [
     "debian/**",
     "rpm/**",
     "docs/*.md",
-    "docs/upstream/**",
+    "man/**",
     "sane/udev/**",
     "tests/**",
     "tools/**",
@@ -26,3 +26,10 @@ path = [
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Philippe De Pol"
 SPDX-License-Identifier = "GPL-2.0-or-later"
+
+# Project-generated documentation illustrations.
+[[annotations]]
+path = ["docs/images/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Philippe De Pol"
+SPDX-License-Identifier = "CC0-1.0"

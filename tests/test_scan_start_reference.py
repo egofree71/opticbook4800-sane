@@ -31,7 +31,7 @@ class TestScanStartReference(unittest.TestCase):
 
 
 def maxwd(bytes_per_line, bank_kwords, banks):
-    """Windows MAXWD arithmetic (docs/HARDWARE.md, SDRAM thresholds)."""
+    """Windows MAXWD arithmetic (docs/HARDWARE.md, SDRAM and flow control)."""
     return 4 * bank_kwords - 1 + bytes_per_line // (4 * banks)
 
 

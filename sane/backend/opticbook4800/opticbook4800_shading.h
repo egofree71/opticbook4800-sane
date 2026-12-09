@@ -8,7 +8,7 @@
  * @brief USB-independent dark/bright shading calculations.
  *
  * Uses the 32/48-row three-lane calibration arithmetic described in
- * docs/IMAGE_PIPELINE.md and tools/research/calibration_math.py. The session
+ * docs/IMAGE_PIPELINE.md and tests/reference/calibration_math.py. The session
  * supplies the calculated bytes to the shading uploader; no device I/O here.
  */
 
@@ -25,7 +25,7 @@ constexpr std::uint32_t kCalibrationMaxWidthPixels = 10200;
 // independent of main-image mode and requested presentation resolution.
 constexpr unsigned kDarkRows = 32;
 constexpr unsigned kBrightRows = 48;
-// Observed (USB; HARDWARE.md, shading layout): 126 ordinary reference/gain
+// Observed (USB; HARDWARE.md, Shading table format): 126 ordinary reference/gain
 // records and two skipped positions per complete group. Images and the GL843
 // layout support treating these as gaps; zeroed gaps await physical validation
 // on the 4800. The record is two LE16 words; USB pads to 512 B.

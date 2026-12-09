@@ -56,7 +56,7 @@ install -D -m 0644 debian/backend.conf %{buildroot}%{_sysconfdir}/sane.d/dll.d/o
 install -D -m 0644 sane/udev/70-opticbook4800.rules %{buildroot}%{_prefix}/lib/udev/rules.d/70-opticbook4800.rules
 install -D -m 0644 sane/udev/99-opticbook4800.rules %{buildroot}%{_prefix}/lib/udev/rules.d/99-opticbook4800.rules
 install -D -m 0644 tools/provision_scanner_state.py %{buildroot}%{_prefix}/lib/opticbook4800/provision_scanner_state.py
-install -D -m 0644 docs/upstream/sane-opticbook4800.man %{buildroot}%{_mandir}/man5/sane-opticbook4800.5
+install -D -m 0644 man/sane-opticbook4800.5 %{buildroot}%{_mandir}/man5/sane-opticbook4800.5
 
 %check
 python3 -m unittest discover -s tests -p test_rpm_package.py -q

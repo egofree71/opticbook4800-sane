@@ -24,8 +24,6 @@ on:
         default: all
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: read

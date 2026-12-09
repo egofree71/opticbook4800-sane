@@ -17,6 +17,15 @@ unsigned adaptive_window(unsigned dpi);
 /**
  * @brief Streaming Sauvola threshold on the cropped, presented gray8 rectangle.
  *
+ * Decision rule (Sauvola, k = 0.20, R = 128): a sample g is black when
+ * g <= 53 or g <= m * (1 + 0.20 * (s / 128 - 1)), where m and s are the
+ * population mean and standard deviation over the W x W window and the
+ * variance is clamped at zero. When the double-precision threshold lies within
+ * 1e-9 of g, the comparison is redone with exact integer moments: for N = W*W,
+ * sum S, square sum Q and A = 640*N*N*g - 512*N*S, g is black if A <= 0 or
+ * A*A <= S*S*(N*Q - S*S), evaluated in unsigned 128-bit integers. This keeps
+ * inclusive equality exact for every supported window.
+ *
  * Replicates all four rectangle borders. Each input row is copied before any
  * destination write, so the caller may pack into the original frame allocation.
  * All scratch is reserved in the constructor; no allocation in the valid row

@@ -7,7 +7,7 @@
  * @file
  * @brief Read-only motor observations and fail-closed scan-stage status guards.
  *
- * Observed (USB, 300 dpi; docs/HARDWARE.md, Motor and HOME observations):
+ * Observed (USB, 300 dpi; docs/SAFETY.md, Admission and referencing):
  * the first two LockPosition moves are common to the captured sessions.
  * These predicates assess controller reports without issuing device writes.
  */

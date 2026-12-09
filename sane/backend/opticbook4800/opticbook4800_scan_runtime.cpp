@@ -87,7 +87,7 @@ Prepared prepare_e1(ScanJournal& journal, ScanUsbTransactions& usb,
                          "Refused before any write: the scanner is no longer in the idle E1 "
                          "state left by the last LockPosition (power cycle or another driver "
                          "since). The carriage position is not established. See "
-                         "docs/HARDWARE.md, LockPosition start position.");
+                         "docs/SAFETY.md, LockPosition.");
             return Prepared::TERMINAL;
         }
 

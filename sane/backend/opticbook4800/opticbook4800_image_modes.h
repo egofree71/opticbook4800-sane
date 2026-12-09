@@ -8,7 +8,7 @@
  * @brief SANE output modes and resolutions: host-side rendering.
  *
  * No SANE, USB or hardware dependency. As the Windows driver
- * does (docs/HARDWARE.md, "Scan modes at 300 dpi"):
+ * does (docs/IMAGE_PIPELINE.md, SANE presentation):
  *  - Color: hardware RGB acquisition, lane-aligned RGB8 frame;
  *  - Gray: hardware gray acquisition, one 8-bit G-channel sample per pixel;
  *  - Black & White: the same hardware gray acquisition, thresholded here.

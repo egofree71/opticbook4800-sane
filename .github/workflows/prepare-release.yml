@@ -1,4 +1,9 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
+# Maintainer-only. Builds the two reference packages from the selected commit,
+# validates them in five more environments and uploads them, with SHA256SUMS
+# and source-commit.txt, to a draft release. The tag is derived from
+# debian/changelog. Nothing is published automatically, and public releases
+# must use the main branch.
 name: Prepare release
 
 on:

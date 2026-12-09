@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: GPL-2.0-or-later
-.TH "sane\-opticbook4800" "5" "7 December 2026" "OpticBook 4800" "SANE Scanner Access Now Easy"
+.TH "sane\-opticbook4800" "5" "10 December 2026" "OpticBook 4800" "SANE Scanner Access Now Easy"
 .SH NAME
 sane\-opticbook4800 \- SANE backend for the Plustek OpticBook 4800 book scanner
 .SH DESCRIPTION
@@ -73,8 +73,9 @@ control the firmware standby timer at recognized rest. The frontend owns the
 standby policy. If the USB device disappears in deep standby, wake the
 scanner with a physical button.
 .SH CONFIGURATION
-For the standalone distribution, use the supplied installer to register the
-backend, set USB access permissions and provision its shared lock. The
+The distribution packages register the backend, set the USB access permissions
+and provision the shared lock; a source installation does the same with
+tools/install_opticbook4800.sh. The
 backend identifies the supported scanner by USB ID; no per-device
 configuration file is required. The SANE loader entry is
 .BR opticbook4800 .
@@ -85,7 +86,7 @@ and button pollers before use.
 .SH FILES
 .TP
 .I /etc/sane.d/dll.d/opticbook4800
-Loader registration installed by the standalone installer.
+Loader registration installed by the package or the source installer.
 .TP
 .I /var/lib/opticbook4800/scanner.lock
 Shared interprocess lock. The installer provisions it; do not remove or
@@ -118,4 +119,4 @@ backend description does not imply that the backend is included in SANE.
 .BR scanimage (1),
 .BR sane\-dll (5)
 .PP
-Project documentation: README.md, docs/HARDWARE.md and docs/DEVELOPMENT.md.
+Project documentation: README.md, docs/TROUBLESHOOTING.md and docs/SAFETY.md.

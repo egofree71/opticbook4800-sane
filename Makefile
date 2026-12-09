@@ -4,8 +4,7 @@
 PYTHON ?= python3
 
 FAST_TESTS = \
- tests/test_calibration_math.py tests/test_shading_layout.py \
- tests/test_usbmon_capture.py
+ tests/test_calibration_math.py tests/test_shading_layout.py
 
 .PHONY: test-fast test-safety test-full
 

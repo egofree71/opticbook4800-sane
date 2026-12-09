@@ -21,7 +21,7 @@ namespace {
 constexpr std::size_t kLanesPerPixel = 3;
 // Observed (USB): first-stage reference/gain words use a fixed gain.
 constexpr std::uint16_t kFirstGain = 0x2000;
-// Derived (HARDWARE.md, shading equations): lane gain numerators,
+// Derived (IMAGE_PIPELINE.md, Dark and white shading equations): lane gain numerators,
 // not measured analog targets; factorization is not unique.
 constexpr std::array<std::uint32_t, 3> kLaneTargets = {{0x12000, 0x12600, 0x12f00}};
 
@@ -108,7 +108,7 @@ ShadingReference calculate_bright_shading(const std::vector<std::uint8_t>& raw_l
         const std::uint16_t white = ranked_mean(raw_le, lanes, lane, kBrightRows);
         if (white == 0)
             throw std::invalid_argument("Unobserved zero white-calibration signal");
-        // Derived (HARDWARE.md, Observed shading-calibration equations):
+        // Derived (IMAGE_PIPELINE.md, Dark and white shading equations):
         // the gain factorization is supported, not uniquely proven by USB data.
         const std::uint64_t gain =
             (static_cast<std::uint64_t>(kLaneTargets[lane % kLanesPerPixel]) *
@@ -142,7 +142,7 @@ ShadingUpload reconstruct_shading_upload(
         }
     }
 
-    // Derived (HARDWARE.md, Shading layout and ASIC compatibility):
+    // Derived (HARDWARE.md, Shading table format):
     // 126 ordinary records + 2 host-buffer positions per complete block.
     // The corresponding USB transfer is zero padded to 512 bytes.
     const std::size_t records = lanes + special_slots(lanes);

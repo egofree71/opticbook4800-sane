@@ -16,7 +16,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / 'sane/backend/opticbook4800'
-sys.path.insert(0, str(ROOT / "tools" / "research"))
+sys.path.insert(0, str(ROOT / "tests" / "reference"))
 sys.path.insert(0, str(ROOT / 'tools'))
 from calibration_math import candidate_gain, ranked_reference  # noqa: E402
 from shading_layout import expected_shading_records  # noqa: E402

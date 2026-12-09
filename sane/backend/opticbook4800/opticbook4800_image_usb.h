@@ -19,7 +19,7 @@
 namespace opticbook4800 {
 
 // Observed (USB, seven Windows cancellations): one high-speed image packet
-// is drained before closing a still-outstanding AHB read (HARDWARE.md).
+// is drained before closing a still-outstanding AHB read (SAFETY.md).
 constexpr std::size_t kCancelImagePacketBytes = 512;
 
 /**

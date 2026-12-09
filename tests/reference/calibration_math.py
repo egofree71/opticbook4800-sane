@@ -2,7 +2,7 @@
 
 """Observed OpticBook 4800 calibration arithmetic, independent of USB I/O.
 
-These data-level equations matched three warm, 300-dpi Windows calibration
+These data-level equations matched three warm, 300-dpi reference calibration
 recordings. They are *not* recovered vendor source or a safe way to program
 scanner registers. In particular, behavior at zero/saturated white signal
 and at other calibration row counts has not been characterized.
@@ -33,7 +33,7 @@ def candidate_gain(white: int, lane: int) -> int:
     """Observed second-word candidate when the 16-bit result is in range.
 
     This fails closed on zero or overflowing gain instead of inventing a
-    Windows-specific clamp/fallback policy (not observed in the captures).
+    reference-specific clamp/fallback policy (not observed in the captures).
     """
     if type(white) is not int or not 0 < white <= 65535 or lane not in range(3):
         raise ValueError('Invalid white signal or lane')

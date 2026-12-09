@@ -9,7 +9,7 @@
 
 namespace opticbook4800 {
 
-// Observed (USB; HARDWARE.md, "Genesys register access"): vendor/device control
+// Observed (USB; HARDWARE.md, USB transport): vendor/device control
 // transfers. bRequest 0x04 addresses ASIC registers and AHB descriptors;
 // bRequest 0x0c addresses the USB core, not the ASIC register space.
 constexpr std::uint8_t kVendorOut = 0x40;
@@ -63,7 +63,7 @@ constexpr std::uint8_t kCalibrationCompletionMask = 0x0a;
 
 // Software policy: 64 KiB per bulk-IN request at every supported DPI.
 // Windows uses this size at 300 dpi but larger blocks in some other modes
-// (DEVELOPMENT.md, scan performance); not a GL845 or USB maximum.
+// (HARDWARE.md, USB transport); not a GL845 or USB maximum.
 constexpr std::size_t kMaxBulkReadBytes = 65536;
 // Software policy: common default and accepted upper bound for the bounded
 // scan I/O capabilities, in ms per request, not a hardware deadline.

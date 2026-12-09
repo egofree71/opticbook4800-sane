@@ -16,7 +16,7 @@
  *
  * Exposing a press is all the backend does. Starting an acquisition is the
  * frontend's decision. SANE provides no event channel: frontends must poll the options
- * (docs/DEVELOPMENT.md, "Physical buttons").
+ * (docs/HARDWARE.md, "Physical buttons").
  */
 
 #include <array>

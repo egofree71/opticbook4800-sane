@@ -38,7 +38,7 @@ RgbAfeFeedback::SpeedProfile speed_profile(ScanProfile area) noexcept
 constexpr std::uint16_t kOffsetLow = 0x080;
 constexpr std::uint16_t kOffsetHigh = 0x0ff;
 constexpr std::int64_t kCodeSpan = kOffsetHigh - kOffsetLow; // 127 codes
-// Derived (binary analysis and USB; HARDWARE.md, AFE feedback): take
+// Derived (binary analysis and USB; IMAGE_PIPELINE.md, AFE feedback): take
 // the largest eight-pixel sliding average of the wide preliminary line.
 constexpr std::size_t kWhiteWindow = 8;
 

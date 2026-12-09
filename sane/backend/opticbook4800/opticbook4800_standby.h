@@ -11,7 +11,7 @@
 namespace opticbook4800 {
 namespace standby {
 
-// Observed (USB, Windows; HARDWARE.md, Standby and wake): GPIO20 then
+// Observed (USB, Windows; SAFETY.md, Standby and wake): GPIO20 then
 // GPIO19. Both low arm the approximately five-minute firmware timer.
 constexpr std::uint8_t kFirst = 0x08;
 constexpr std::uint8_t kSecond = 0x04;

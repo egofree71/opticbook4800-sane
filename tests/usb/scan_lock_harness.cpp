@@ -43,7 +43,7 @@ namespace {
 
 using namespace opticbook4800;
 
-// Capture-backed motion constants (docs/HARDWARE.md, LockPosition and HOME
+// Capture-backed motion constants (docs/SAFETY.md, LockPosition and HOME
 // recovery). A change must be a deliberate, reviewed decision.
 static_assert(kLockForwardQuarterSteps == 2400, "LockPosition forward travel changed");
 static_assert(kLockReverseQuarterSteps == kLockForwardQuarterSteps,
@@ -111,7 +111,7 @@ LockPositionReport run_lock(Gl845Sim& sim, MemoryJournal& journal)
     return lock.run();
 }
 
-// Observed (private Windows full-area 300-dpi RGB capture, frames 85-97):
+// Observed (USB, Windows full-area 300-dpi RGB):
 // the LockPosition forward block. REG03 is not part of it (lamp toggles
 // precede it and leave REG03=0x10).
 const std::uint8_t kWindowsForwardBlock[][2] = {
@@ -133,7 +133,7 @@ const std::uint8_t kWindowsForwardBlock[][2] = {
     {0x83, 0x00}, {0x84, 0x00}, {0x85, 0x00}, {0x86, 0x00}, {0x87, 0x00}, {0x9d, 0x04},
     {0xa6, 0x0c}, {0xa7, 0x8f}, {0xa8, 0x08}, {0xa9, 0x04}, {0x60, 0x20}, {0x63, 0x20},
 };
-// Observed (same capture, frame 203): the reverse batch.
+// Observed (USB, same Windows acquisition): the reverse batch.
 const std::uint8_t kWindowsReverseBatch[][2] = {
     {0x02, 0x1c}, {0x3d, 0x00}, {0x3e, 0x39}, {0x3f, 0xa8}, {0x38, 0x2a}, {0x39, 0xf8},
     {0x1c, 0x00}, {0x10, 0x00}, {0x11, 0x00}, {0x12, 0x00}, {0x13, 0x00}, {0x14, 0x00},
@@ -251,7 +251,7 @@ void test_lock_sequence()
             check(rev[pair[0]] == pair[1], "Reverse kept-register differs from Windows");
     }
     // Slots 3/4: the LOCK curve, byte-identical to Windows (checked
-    // against the private captures in docs/HARDWARE.md); slots 0-2 SLOW.
+    // against observed USB uploads; see docs/VALIDATION.md); slots 0-2 SLOW.
     const auto lock = motor_curve_bytes(motor_curve(MotorCurveKind::LOCK));
     const auto slow = motor_curve_bytes(motor_curve(MotorCurveKind::SLOW));
     check(sim.uploads.size() == 5 && sim.uploads[3].bytes == lock &&
@@ -417,7 +417,7 @@ void test_second_lock_from_sensor_stop_is_bounded()
           report.reverse_idle_ms - report.reverse_home_ms > 45 &&
           sim.position == origin && sim.lock_min_position >= origin,
           "Second LockPosition from the sensor stop not bounded/UNCERTAIN");
-    // 2026-11-19 physical signature: early forward release, FEEDFSH before
+    // Observed Linux physical signature: early forward release, FEEDFSH before
     // HOME in the reverse, count end; the reason names the count end first.
     check(report.shallow_start && report.forward_release_ms < 115 &&
           report.reverse_feed_finished_ms >= 0 &&
@@ -473,7 +473,7 @@ void test_single_use_and_gate_constants()
 }
 
 
-// 2026-11-20 preparation-time change. Observed (USB, Windows RGB 300 dpi):
+// Preparation timing. Observed (USB, Windows RGB 300 dpi):
 // REG0F follows REG02=0x18 by 7 ms. Keep a fresh HOME/idle sample
 // after phase power and immediately before the forward; no fixed delays
 // while already idle. The post-motion stability confirmations remain.

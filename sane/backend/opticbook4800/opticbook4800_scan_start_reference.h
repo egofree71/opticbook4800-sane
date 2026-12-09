@@ -10,7 +10,7 @@
  * Observed (USB, RGB/gray/B&W 300 dpi): snapshots contain the last completed
  * register values before the final REG01=0x23. They are not write sequences.
  * Native presets and representative X150/dynamic-Y requests were exercised
- * on Linux hardware; see PROJECT_STATE.md for the qualification scope.
+ * on Linux hardware; see VALIDATION.md for the qualification scope.
  * Parameter calculation lives in scan_plan.h; this module performs no I/O.
  */
 
@@ -116,7 +116,7 @@ constexpr MainStartFrame kMainStart300MonoFrame{1342, 2060, 1, 2764520};
  * @brief Full-platen RGB geometry captured under Windows at 300 dpi.
  *
  * Observed (USB, older full-area 300-dpi color session; docs/HARDWARE.md,
- * Main scan geometry): STRPIXEL=67, ENDPIXEL=2617, LINCNT=3523.
+ * Custom resolutions): STRPIXEL=67, ENDPIXEL=2617, LINCNT=3523.
  * The 12 RGB channel-offset rows leave 3511 lane-aligned raw rows;
  * Windows presents 3510 rows after one further host crop.
  * See docs/HARDWARE.md for the observed feed.
@@ -167,7 +167,7 @@ constexpr std::uint16_t kMainStart1200FullEndPixel = 10408;
 
 // Observed (USB, full-platen 1200 dpi gray): calibration still reads RGB16
 // from six 665-Kword banks, but Windows uses the requested mono divisor d=2
-// in MAXWD (RE-MEMORY-01), rather than the RGB divisor d=6.
+// in MAXWD (HARDWARE.md, SDRAM and flow control), rather than the RGB divisor d=6.
 constexpr std::uint16_t kFull1200MonoNarrowMaxwd = 0x0be3;
 constexpr std::uint16_t kFull1200MonoWideMaxwd = 0x28d2;
 constexpr std::uint16_t kFull1200MonoShadingMaxwd = 0x2845;
@@ -395,7 +395,7 @@ constexpr std::array<MainStartByte, 8> kMainStart600MonoFull{{
 // transmitted low byte 245 (0xF5), not a Linux overflow policy.
 // Observed (USB, full-platen 1200 dpi gray): MAXWD=0x242A,
 // BUFSEL=0x5A. This confirms the derived 72 buffer lines and the 5500-period
-// curve (RE-MEMORY-01): MAXWD=4*1996-1+10200/8, BUFSEL=ceil(72*10200/8192)=90.
+// curve (HARDWARE.md, SDRAM and flow control): MAXWD=4*1996-1+10200/8, BUFSEL=ceil(72*10200/8192)=90.
 constexpr unsigned kFull1200RgbBufferUnits = (134u * 30600u + 8191u) / 8192u;
 constexpr unsigned kFull1200MonoBufferUnits = (72u * 10200u + 8191u) / 8192u;
 static_assert(kFull1200RgbBufferUnits == 501 && (kFull1200RgbBufferUnits & 0xffu) == 0xf5,

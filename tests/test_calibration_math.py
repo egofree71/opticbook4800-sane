@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import unittest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "research"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests" / "reference"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 
 from calibration_math import (LANE_TARGETS, candidate_factor_count,

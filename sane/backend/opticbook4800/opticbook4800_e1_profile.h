@@ -7,9 +7,10 @@
  * @file
  * @brief Register profile for E1 initialization and motor preflight.
  *
- * Derived from the resolved OpticBook 4800 INI register settings and
- * cross-checked against USB observations. REG02 clears AGOHOME and MTRPWR
- * for Linux initialization safety; the other 102 values match the INI.
+ * Derived from the manufacturer's model-specific register configuration and
+ * cross-checked against Windows USB observations. REG02 clears AGOHOME
+ * and MTRPWR for Linux initialization safety; the remaining values retain
+ * the reference configuration.
  * These are expected register *writes*, not necessarily exact readbacks:
  * write-only fields and GPIO pin-level ports require explicit exceptions.
  */

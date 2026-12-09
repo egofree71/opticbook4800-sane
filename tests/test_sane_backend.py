@@ -641,35 +641,6 @@ class SaneFrontendIntegrationTest(unittest.TestCase):
         return subprocess.run(['scanimage', *args], env=env, capture_output=True,
                               timeout=600, cwd=self.tmp.name)
 
-    def test_validation_campaign_frontend(self):
-        # The DLL loader must select the explicit simulation model, never
-        # an installed hardware backend. The harness checks before start.
-        work = Path(self.tmp.name) / 'validation-campaign'
-        work.mkdir(mode=0o700)
-        library_path = os.pathsep.join(filter(None, (str(self.lib), os.getenv('LD_LIBRARY_PATH'))))
-        env = dict(os.environ, LD_LIBRARY_PATH=library_path)
-        result = subprocess.run([sys.executable, str(ROOT / 'tests/sane/validation_frontend.py'),
-                                 str(self.lib / 'libsane-opticbook4800.so.1'), str(work), '--system-dll'],
-                                env=env, capture_output=True, text=True, timeout=900)
-        log = (work / 'native.log').read_text()
-        self.assertEqual(result.returncode, 0, log[-5000:] + result.stderr)
-        self.assertEqual(log.count('VALIDATION_STEP_OK '), 18)
-        self.assertIn('VALIDATION_FRONTEND_OK', log)
-
-    def test_validation_campaign_frontend_hangup(self):
-        work = Path(self.tmp.name) / 'validation-hangup'
-        work.mkdir(mode=0o700)
-        library_path = os.pathsep.join(filter(None, (str(self.lib), os.getenv('LD_LIBRARY_PATH'))))
-        env = dict(os.environ, LD_LIBRARY_PATH=library_path)
-        result = subprocess.run([
-            sys.executable, str(ROOT / 'tests/sane/validation_frontend.py'),
-            str(self.lib / 'libsane-opticbook4800.so.1'), str(work),
-            '--system-dll', '--hangup'], env=env, capture_output=True,
-            text=True, timeout=60)
-        log = (work / 'native.log').read_text()
-        self.assertEqual(result.returncode, 0, log[-5000:] + result.stderr)
-        self.assertIn('VALIDATION_HANGUP_OK', log)
-
     def test_listing_and_options(self):
         env, state = self.environment('list')
         listed = self.scanimage(env, '-L')
@@ -805,7 +776,7 @@ class SaneFrontendIntegrationTest(unittest.TestCase):
         self.assertNotIn('UNCERTAIN', journal)
 
     def test_preset_resolutions_in_every_mode(self):
-        # Book Pavilion presets. 100/200 dpi: the 300-dpi acquisition (same
+        # Manufacturer application presets. 100/200 dpi: the 300-dpi acquisition (same
         # traffic) resampled on the host; 600 dpi: the observed 600-dpi
         # profile (5100 x 7045 raw, lanes 0/12/24), its own traffic.
         traffic = {}

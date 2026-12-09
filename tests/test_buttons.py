@@ -234,7 +234,7 @@ class ButtonSaneIntegrationTest(unittest.TestCase):
         env, base = self.environment('watch', presses='2=color,3=gray,4=bw,5=delete,6=0x10')
         exe = base / 'watch'
         subprocess.run(['gcc', '-std=c99', '-D_DEFAULT_SOURCE', '-Wall', '-Wextra', '-Werror',
-                        str(ROOT / 'tools/opticbook4800_button_watch.c'), '-lsane', '-o',
+                        str(ROOT / 'tests/sane/opticbook4800_button_watch.c'), '-lsane', '-o',
                         str(exe)], check=True, capture_output=True, text=True)
         result = subprocess.run([str(exe), '3', '250'], env=env, capture_output=True, text=True,
                                 timeout=120)
@@ -247,7 +247,7 @@ class ButtonSaneIntegrationTest(unittest.TestCase):
             self.assertIn(text, result.stderr)
         self.assertIn('WATCH_DONE', result.stdout)
         self.assertFalse((base / 'state' / 'scanner.log').exists()) # nothing started
-        source = (ROOT / 'tools/opticbook4800_button_watch.c').read_text()
+        source = (ROOT / 'tests/sane/opticbook4800_button_watch.c').read_text()
         source = source[source.index('*/') + 2:]           # code, not the header comment
         for forbidden in ('sane_start', 'SANE_ACTION_SET_VALUE', 'fopen', 'rename', 'unlink'):
             self.assertNotIn(forbidden, source)

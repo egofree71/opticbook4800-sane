@@ -3,9 +3,10 @@
 The standalone SANE backend `libsane-opticbook4800.so.1` supports USB `07b3:1301`
 (GL845) through the ordinary SANE dll loader. It does not change the upstream
 Genesys backend. The reference is SANE 1.4.0. See [Hardware](HARDWARE.md),
-[Image pipeline](IMAGE_PIPELINE.md) and [Development](DEVELOPMENT.md).
+[Safety](SAFETY.md), [Image pipeline](IMAGE_PIPELINE.md) and
+[Development](DEVELOPMENT.md).
 
-### Terminology
+## Terminology
 
 | Term | Meaning in this backend |
 | --- | --- |
@@ -133,7 +134,7 @@ The corresponding headers define the interfaces and preconditions.
 | `sane_backend` | SANE entry points, hardware acquirer and process-lifetime cancellation channel |
 | `sane_device` | Options, parameter negotiation, worker, frame ownership, SANE read/select-fd and presentation |
 | `material_acquirer` | Exclusive lock/USB lifetime, live admission, eligible recovery, calibration reuse and invocation of `acquire_scan()` |
-| `sane_buttons`, `libusb_buttons` | Read-only native button events; the frontend decides whether to start a scan |
+| `sane_buttons`, `libusb_buttons`, `libusb_presence` | Read-only native button events and descriptor-only presence checks; the frontend decides whether to start a scan |
 
 ### Acquisition core (`sane/backend/opticbook4800/`)
 
@@ -155,39 +156,37 @@ The corresponding headers define the interfaces and preconditions.
 | `scan_diagnostics`, `log`, `exception_report`, `environment` | Non-authorizing diagnostic information and exception reporting |
 | `build_gates` | Compile-time compatibility of runtime capabilities |
 
-### Why some boundaries remain
+### Design invariants
 
-- Dependency direction is maintenance → backend: tools and fixtures consume
+- **Dependency direction** is maintenance → backend: tools and fixtures consume
   backend interfaces; production code does not depend on them.
-- The pipeline delegates through `ScanHardwareStages`, implemented directly by
-  `ScanOwner`. The owner is responsible for fresh guard observations; the
-  bounded port enforces allowed writes, counters, stage order and byte budgets.
-  Software progress is not a substitute for a fresh register read.
-- `ScanRegisterObserver` is read-only. `ScanSetup` and calibration start/clear
-  helpers have restricted capabilities. A SCAN clear is not a motor STOP.
-- `FrameAcquisition` assembles exact blocks; the bulk source validates the
-  separately acknowledged read request. Neither owns a second scan lifecycle.
-- LockPosition and HOME recovery share register framing and observation helpers,
-  but retain distinct movement authorization, write allowlists, budgets and
-  terminal policies. Main acquisition has its own bounded transport policy.
-- Diagnostic helpers use already-observed evidence, not additional USB requests
-  or changes to the control flow.
-
-### Profile data and readable control sequences
-
-Profile tables are data and pure validation helpers, not autonomous USB
-executors. The port applies ordered, checked per-profile overrides and
-plan-derived geometry before programming a batch. Guard tables preserve ordered
-fresh reads and stop at the first mismatch. Readback expectations remain
-independent of programmed batches where they serve as safety oracles.
-
-The port tracks register-control milestones separately from remaining transfer
-bytes: a calibration read can have an outstanding bulk payload even after its
-start milestone is cleared. Shading upload acknowledgement and payload
-completion are also distinct.
-A terminal failure cannot be cleared merely because a local milestone is
-complete. The owner/port boundary preserves both software phase and live
-hardware checks.
+- **Planning is not authorization.** Profile tables, `ScanPlan` and the motor
+  arithmetic are data and pure validation. Only the bounded port applies the
+  ordered, checked per-profile overrides and may write to the device.
+- **Fresh observation.** The pipeline delegates through `ScanHardwareStages`,
+  implemented directly by `ScanOwner`. The owner makes fresh guard
+  observations; the port enforces allowed writes, counters, stage order and
+  byte budgets. Software progress never substitutes for a fresh register read.
+  Guard tables keep ordered fresh reads and stop at the first mismatch, and
+  readback expectations stay independent of the programmed batches where they
+  act as safety oracles.
+- **Restricted capabilities.** `ScanRegisterObserver` is read-only.
+  `ScanSetup` and the calibration start/clear helpers have restricted
+  capabilities. A SCAN clear is not a motor STOP.
+- **One lifecycle.** `FrameAcquisition` assembles exact blocks and the bulk
+  source validates the separately acknowledged read request; neither owns a
+  second scan lifecycle.
+- **Distinct movement policies.** LockPosition and HOME recovery share register
+  framing and observation helpers but keep their own movement authorization,
+  write allowlists, budgets and terminal policies. Main acquisition has its own
+  bounded transport policy.
+- **Milestones versus bytes.** The port tracks register-control milestones
+  separately from the remaining transfer bytes: a calibration read can have an
+  outstanding bulk payload after its start milestone is cleared, and a shading
+  upload acknowledgement is distinct from its payload completion. A terminal
+  failure is never cleared merely because a local milestone completed.
+- **Diagnostics observe.** Diagnostic helpers use already-observed evidence,
+  not extra USB requests or changes to the control flow.
 
 ## Calibration, memory and image ownership
 
@@ -222,42 +221,21 @@ processing.
 
 ## Error, cancellation and recovery boundaries
 
-### Recovery policy boundary
+### Admission and recovery
 
 The installer provisions a single root-owned, non-user-writable lock inode at
-`/var/lib/opticbook4800/scanner.lock`. The backend opens it read-only and uses
-exclusive `flock`; it never creates or replaces the inode. USB access is
-independently granted by udev/logind or the dedicated fallback group. The lock
-covers acquisition, button polling and passive live diagnostics.
+`/var/lib/opticbook4800/scanner.lock`. The backend opens it read-only and takes
+an exclusive `flock`; it never creates or replaces the inode. USB access is
+granted independently by udev/logind or the dedicated group. The lock covers
+acquisition, button polling and passive live diagnostics.
 
 Live controller state determines admission, with in-memory origin and
-recurrence tracking. Unknown or active states refuse before writes. An eligible
-cold off-HOME state may enter the bounded one-MOVE recovery once, followed by
-ordinary referencing after verified success. No blind reset or automatic
-second recovery follows a fault. An unresolved incident requires the physical
-recovery conditions in HARDWARE.md; a diagnostic log is never authorization.
-
-```mermaid
-flowchart TD
-    Start["Exclusive access and fresh admission"] --> Admit{"Recognized admissible state?"}
-    Admit -->|No| Refuse["Refuse without material writes"]
-    Admit -->|Eligible cold off-HOME| Recover["One bounded HOME recovery"]
-    Admit -->|Recognized HOME/rest| Scan["Prepare, reference and acquire"]
-    Recover -->|Verified success| Scan
-    Recover -->|Failure| Fault["Stop, report failure; UNCERTAIN if position unverified"]
-    Scan -->|Hardware failure| Fault
-    Scan -->|Early cancel at supported boundary| Cancel["Checked cancellation suffix"]
-    Scan -->|Normal completion or late cancel| Finish["Checked transfer and return"]
-    Cancel --> Rest{"HOME / idle / restored state verified?"}
-    Finish --> Rest
-    Rest -->|Yes| Release["Record rested outcome and release"]
-    Rest -->|No| Fault
-```
-
-This is a conceptual policy diagram, not a motor-command sequence. There is
-no validated emergency STOP. Host presentation failures do not by themselves
-replace the checked hardware return path. HARDWARE.md defines the exact acceptance criteria
-and physical recovery procedure; transfer success alone is never proof of rest.
+recurrence tracking. Unknown or active states refuse before any write, no blind
+reset or automatic second recovery follows a fault, and a diagnostic log is
+never authorization. The admission rules, the one bounded recovery, the rested
+criteria and the physical recovery conditions are defined in
+[Safety](SAFETY.md). Host presentation failures do not by themselves replace
+the checked hardware return path.
 
 ### Cancellation and peripheral operations
 
@@ -278,7 +256,7 @@ and physical recovery procedure; transfer success alone is never proof of rest.
   may initialize E1 without motor/lamp activity; cold disarming is a no-op.
   Admission disarms and verifies the standby GPIO outputs in recognized
   configured idle states; cold E1 preparation checks the outputs before motion.
-  See [standby safety](HARDWARE.md#standby-and-wake). No automatic
+  See [standby safety](SAFETY.md#standby-and-wake). No automatic
   wake or scan is initiated by presence polling.
 
 ## Logging boundary
@@ -305,7 +283,7 @@ There are three layers of exception containment:
   failure or `IO_ERROR` otherwise. The lock-free cancellation path is separate.
 
 Exception reporting uses a bounded fixed buffer, so it can still describe an
-allocation failure. The [diagnostic guide](DEVELOPMENT.md#diagnostics) explains the reporting policy.
+allocation failure. The [troubleshooting guide](TROUBLESHOOTING.md#logs) explains the reporting policy.
 An ordinary USB claim busy error may be retried for up to one second;
 this does not authorize retrying transfers or movement commands.
 
@@ -323,9 +301,7 @@ adapter source sets. The ELF library exposes only the SANE entry points and
 retains process-local provenance across unload/reinitialization (see
 [library lifetime](DEVELOPMENT.md#library-lifetime-and-elf-exports)).
 
-Unit, fault-injection and simulated USB transcript tests protect software
-contracts, including transfer ordering, failures and admission. Optional
-reference-capture tests check protocol and calibration data offline. None
-establishes mechanical safety or physical image quality on its own. See
-[Development](DEVELOPMENT.md#validation-and-limitations) for the physical validation scope; see DEVELOPMENT.md
-for build and test commands.
+Offline tests protect software contracts (transfer ordering, failures,
+admission); none establishes mechanical safety or physical image quality. See
+[Validation](VALIDATION.md) for the physical scope and
+[Development](DEVELOPMENT.md) for the build and test commands.

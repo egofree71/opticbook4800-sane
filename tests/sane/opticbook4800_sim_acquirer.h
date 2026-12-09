@@ -106,8 +106,7 @@ inline SimWorld& world()
  * device is absent from USB) or "on <generation>". A generation other than
  * the last one seen is a power cycle at rest: every controller state is
  * lost (cold registers), the carriage stays where it rested. Observed
- * (Linux, 19 November 2026; docs/HARDWARE.md, normal use and the stationary
- * probe): a power cycle after SCAN_RESTED does not move the carriage. This
+ * (Linux, stationary power-cycle observations; docs/VALIDATION.md): a power cycle after SCAN_RESTED does not move the carriage. This
  * models the scanner, not the backend: the backend keeps no USB handle or
  * controller state between acquisitions.
  */

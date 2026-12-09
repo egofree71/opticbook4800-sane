@@ -19,7 +19,7 @@ namespace opticbook4800 {
  */
 enum class MotorCurveKind { LOCK, RETURN, SLOW, HOME };
 
-// Observed (USB; HARDWARE.md, motor curves): full little-endian 16-bit
+// Observed (USB; HARDWARE.md, Motor curves): full little-endian 16-bit
 // period tables contain 1024 words; slot 2 receives only the 256-word prefix.
 constexpr unsigned kMotorTableWords = 1024;
 constexpr unsigned kMotorPrefixWords = 256;
@@ -27,13 +27,13 @@ constexpr unsigned kMotorTableBytes = 2048;
 constexpr unsigned kMotorPrefixBytes = 512;
 // Software policy: per-transfer timeout of referencing/recovery table writes (ms).
 constexpr unsigned kReferenceMotorUploadTimeoutMs = 1000;
-// Observed (USB; HARDWARE.md, AHB layout): slots 0..2 are scan curves,
+// Observed (USB; HARDWARE.md, AHB areas): slots 0..2 are scan curves,
 // slots 3..4 are fast feed/return. The first slot shares an address with
 // the scan-read buffer but is a different transfer purpose.
 constexpr std::array<std::uint32_t, 5> kMotorSlotAddresses{{
     0x10000000u, 0x10004000u, 0x10008000u, 0x1000c000u, 0x10010000u
 }};
-// Derived (binary analysis + USB; HARDWARE.md, motor-table reconstruction):
+// Derived (binary analysis + USB; HARDWARE.md, Motor curves):
 // period numerator and first-entry rate in the reconstructed SLOW/RETURN
 // equations. Preserve truncation of rates before reciprocal division.
 constexpr unsigned kSlowReturnPeriodNumerator = 3333333;

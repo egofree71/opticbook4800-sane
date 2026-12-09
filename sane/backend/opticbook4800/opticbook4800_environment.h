@@ -13,7 +13,7 @@
  * build-id of the binary that is really loaded, the compiler, the libusb,
  * kernel and glibc versions and the name of the frontend process. With the
  * build-id and the matching debug symbols, an address or a core dump can be
- * resolved exactly (see docs/DEVELOPMENT.md, "Diagnosing a crash").
+ * resolved exactly (see docs/TROUBLESHOOTING.md).
  *
  * Everything comes from the process itself (ELF notes, uname, glibc, compile
  * time macros): no command is run, no file is read and no dependency is added.

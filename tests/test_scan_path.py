@@ -16,7 +16,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / 'sane/backend/opticbook4800'
-sys.path.insert(0, str(ROOT / "tools" / "research"))
+sys.path.insert(0, str(ROOT / "tests" / "reference"))
 sys.path.insert(0, str(ROOT / 'tools'))
 
 from opticbook4800_sources import SOURCES  # noqa: E402

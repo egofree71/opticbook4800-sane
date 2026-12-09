@@ -15,7 +15,7 @@
  *
  * @warning Several batches change motor power, direction-independent feed
  * lengths or lamp state. Representative 100–1200 dpi RGB and gray
- * paths have run on Linux hardware; see PROJECT_STATE.md for the limits.
+ * paths have run on Linux hardware; see VALIDATION.md for the limits.
  */
 
 #include <array>
@@ -55,7 +55,7 @@ constexpr std::array<StagePair, 8> kPoweredSession600Batch{{
 // Observed (USB, Windows full-size 1200 dpi Speed1): REG6D GPIO latch
 // differs from E1; the fast feed uses the observed 1200-dpi GPIO state.
 // The standard Speed1 acquisition was exercised on Linux hardware
-// (representative RGB/gray requests; see PROJECT_STATE.md).
+// (representative RGB/gray requests; see VALIDATION.md).
 constexpr std::array<StagePair, 8> kPoweredSession1200Batch{{
     {0x02, 0x78}, {0x03, 0x10}, {0x22, 0x80}, {0x23, 0x80},
     {0x6c, 0x2d}, {0x6d, 0x00}, {0x80, 0xfa}, {0xa8, 0x09}

@@ -4,8 +4,8 @@
 """Offline GL843-like 504+8 shading layout model, not a scanner driver.
 
 SANE 1.4.0's GL843 path copies 504 data bytes and skips 8 bytes in each
-512-byte block. Windows OpticBook 4800 captures exhibit the same *geometry*,
-but the skipped Windows words are not all zero. This module intentionally
+512-byte block. Reference OpticBook 4800 captures exhibit the same *geometry*,
+but the skipped reference words are not all zero. This module intentionally
 models only the positions: their hardware interpretation is unknown.
 
 No access to a USB device, private image, or capture is necessary here.

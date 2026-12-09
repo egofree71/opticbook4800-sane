@@ -9,7 +9,7 @@
  *
  * No USB/SANE interface or hardware action. Uses capture-backed fixed windows
  * and session templates, and derived dynamic main-scan parameters.
- * See RE-CUSTOM-DPI-01/02/03 and RE-MEMORY-01.
+ * See HARDWARE.md (Custom resolutions; SDRAM and flow control).
  */
 
 #include "opticbook4800_registers.h"
@@ -41,7 +41,7 @@ struct PixelRect {
     std::uint32_t height() const { return y1 > y0 ? y1 - y0 : 0; }
 };
 
-// Derived (binary analysis + USB; RE-CUSTOM-DPI-02/03): optical pitch
+// Derived (binary analysis + USB; HARDWARE.md, Custom resolutions): optical pitch
 // in native 1200-dpi scan lines. The R..B lookahead is two lane pitches;
 // Speed1 alone needs the odd-column stagger in addition.
 constexpr unsigned kNativeCcdDpi = 1200;
@@ -129,7 +129,7 @@ struct ScanPlan {
     unsigned stepno; ///< STEPNO/FASTNO group count (four motor-table entries/group).
     unsigned position_steps; ///< Positioning feed after bright calibration, in motor quarter-steps.
     unsigned direct_steps; ///< Direct feed from LockPosition, in quarter-steps; zero for the historical fixture.
-    unsigned maxwd; ///< 24-bit MAXWD register value, as encoded by RE-MEMORY-01.
+    unsigned maxwd; ///< 24-bit MAXWD register value, see HARDWARE.md (SDRAM and flow control).
     unsigned bufsel_units; ///< Untruncated Windows software count of 8192-byte units; REG20 uses low byte.
     MainStartFrame frame; ///< Exact raw pixel/row/channel dimensions and USB byte budget.
     std::array<MainStartByte, 28> common; ///< Expected common main-start register bytes.
@@ -143,7 +143,7 @@ struct ScanPlan {
     bool staggered() const noexcept { return x_dpi == kNativeCcdDpi; }
     /** Maximum positive lane/parity lookahead, rounded up in raw rows. */
     unsigned alignment_rows() const noexcept {
-        // Derived (binary analysis + USB; RE-CUSTOM-DPI-02/03): native CCD
+        // Derived (binary analysis + USB; HARDWARE.md, Custom resolutions): native CCD
         // lane distance 48 rows R..B; odd columns require four more at X1200.
         const unsigned offset = (frame.bytes_per_pixel == 3 ? kCcdRgbLookaheadRows : 0u) +
                                 (staggered() ? kCcdParityRows : 0u);
@@ -194,7 +194,7 @@ inline ProfileTiming profile_timing(ScanProfile area)
     return {300, 3500, 4};
 }
 
-/** RE-MEMORY-01: main-image SDRAM parameters, with Windows truncation order. */
+/** Main-image SDRAM parameters, with Windows truncation order (HARDWARE.md). */
 struct MainMemoryLayout { unsigned maxwd, bufsel; };
 inline MainMemoryLayout main_memory_layout(unsigned bpl, bool rgb, unsigned family,
                                           unsigned period, unsigned groups,
@@ -224,7 +224,7 @@ inline MainMemoryLayout main_memory_layout(unsigned bpl, bool rgb, unsigned fami
  * @throws std::invalid_argument For unsupported input, incompatible profile,
  * invalid transfer/motor bounds or insufficient source coverage.
  * @warning Arithmetic constraints are not physical motor validation.
- * @see HARDWARE.md (RE-MEMORY-01) and IMAGE_PIPELINE.md (custom resolutions).
+ * @see HARDWARE.md (SDRAM and flow control) and IMAGE_PIPELINE.md (custom resolutions).
  */
 inline ScanPlan make_scan_plan(ScanProfile area, MainStartMode mode, unsigned requested)
 {
@@ -243,14 +243,14 @@ inline ScanPlan make_scan_plan(ScanProfile area, MainStartMode mode, unsigned re
     const unsigned y = r <= 300 ? 300 : r;
 
     // Observed (USB, native profiles): LINESEL 1 only for Speed1 RGB.
-    // Derived (binary analysis; RE-CUSTOM-DPI-01): dynamic plateau and group count.
+    // Derived (binary analysis; HARDWARE.md, Custom resolutions): dynamic plateau and group count.
     const unsigned selector = family == 1200 && rgb ? 1 : 0;
     const unsigned cap = period * (selector + 1) * y / 2400;
     const auto curve = capped_scan_curve(static_cast<std::uint16_t>(cap));
     const auto plateau_index = std::find(curve.begin(), curve.end(), cap) - curve.begin();
     const unsigned ramp_groups = static_cast<unsigned>(plateau_index) / 4 + 1;
 
-    // Derived (arithmetic; RE-CUSTOM-DPI-02): calibrated origin invariant and
+    // Derived (arithmetic; HARDWARE.md, Custom resolutions): calibrated origin invariant and
     // full-page direct origin include ramp compensation, in motor quarter-steps.
     constexpr unsigned kRgbOrigin = 706, kMonoOrigin = 754;
     constexpr unsigned kRgbDirectOrigin = 3100, kMonoDirectOrigin = 3148;
@@ -262,7 +262,7 @@ inline ScanPlan make_scan_plan(ScanProfile area, MainStartMode mode, unsigned re
     // retained normally, five in Speed1 (including parity lookahead).
     // Windows rounds the page upward and truncates the B offset; the sums
     // can differ by a row. Preserve the audited Linux convention and exact
-    // legacy crop LINCNT. Derived/observed: RE-CUSTOM-DPI-02/03.
+    // legacy crop LINCNT. Derived/observed: HARDWARE.md, Custom resolutions.
     constexpr unsigned kGuardRows = 1, kSpeed1GuardRows = 5;
     const unsigned source_lines = crop ? reference.raw_lines - (rgb ? 12u : 0u) - 1u
                                      : page_lines(y);
@@ -279,7 +279,7 @@ inline ScanPlan make_scan_plan(ScanProfile area, MainStartMode mode, unsigned re
                            raw_lines * reference.bytes_per_pixel;
     const unsigned bpl = reference.width_pixels * reference.bytes_per_pixel;
 
-    // Derived (binary analysis; RE-MEMORY-01): RGB/mono SDRAM bank base
+    // Derived (binary analysis; HARDWARE.md, SDRAM and flow control): RGB/mono SDRAM bank base
     // (Kwords) and divisors, fixed FWDSTEP counts, byte limit and software
     // BUFSEL unit. Keep the order of integer truncation; the controller
     // register receives the low byte, not a saturated software count.
@@ -306,8 +306,8 @@ inline ScanPlan make_scan_plan(ScanProfile area, MainStartMode mode, unsigned re
         throw std::invalid_argument("Scan plan outside established numeric bounds");
     // Modeled end of main/deceleration relative to the calibrated stop.
     // The standard 300 RGB has the largest envelope, rounded up to steps.
-    // Derived (arithmetic; RE-CUSTOM-DPI-02): 29215 quarter-steps, not
-    // mechanical validation (see HARDWARE.md).
+    // Derived (arithmetic; HARDWARE.md, Custom resolutions): 29215 quarter-steps, not
+    // mechanical validation (see SAFETY.md and VALIDATION.md).
     constexpr unsigned kModeledTravelLimit = 29215;
     if (!crop) {
         const auto scan_steps =
@@ -404,7 +404,7 @@ inline ScanPlan make_scan_plan(ScanProfile area, MainStartMode mode, unsigned re
     plan.maxwd = layout.maxwd;
     plan.bufsel_units = layout.bufsel;
 
-    // Derived (motor model, RE-CUSTOM-DPI-02): shift the calibrated and direct
+    // Derived (motor model, HARDWARE.md, Custom resolutions): shift the calibrated and direct
     // feeds by the same quarter-step distance, rounded down to keep the
     // endpoint (including CCD lookahead and guards) within the full-page model.
     const unsigned numerator = plan.line_period * (plan.line_selector + 1);

@@ -16,7 +16,7 @@
  * reverse upper bound 16800; reverse stops on HOME with FEEDFSH=0.
  * Observed (Linux hardware): a reverse limited to 2400 with the long
  * ramp crossed HOME during deceleration and ended by count (FEEDFSH=1).
- * See HARDWARE.md for the comparative traces.
+ * See SAFETY.md and VALIDATION.md for the scope of the comparative evidence.
  *
  * Derived (motor model and Linux referencing observations): the ASIC
  * did not stop on the HOME edge when it fell in count deceleration; it did
@@ -31,7 +31,7 @@
  * With REG6A=0xFF and S=2400 the deceleration (last 1020 steps) would
  * contain the HOME edge, which lies only d ~ 250-350 steps in front of the
  * rest position (derived from Linux timing: 247-390 after an AGOHOME park;
- * see HARDWARE.md). No sensor stop was observed in that case. Use the short
+ * see SAFETY.md). No sensor stop was observed in that case. Use the short
  * ramp REG6A=0x31 (4 x 49 = 196 steps, the value of the physically executed
  * full-area final feed), FEEDL=2008 (0x0007D8): 196 + 2008 + 196 = 2400.
  * The constant-speed span is [196, 2204] steps; the edge at 2400-d lies in
@@ -81,7 +81,7 @@
 
 namespace opticbook4800 {
 
-/** Windows `LockPosition` +1 inch (INI LockPosition="1,100,-800"). */
+/** Windows LockPosition forward distance (one inch; vendor configuration). */
 constexpr std::uint32_t kLockForwardQuarterSteps = 2400;
 /** Windows reverse upper bound; reference only, never sent by Linux. */
 constexpr std::uint32_t kWindowsLockReverseQuarterSteps = 16800;
@@ -102,7 +102,7 @@ constexpr unsigned kLockMoveDeadlineMs = 2000;
 /// Referencing may start just behind the edge after a sensor stop; one poll
 /// is the minimum (vendor sensor stop within one 15-ms poll).
 constexpr unsigned kForwardReleaseMinMs = 15;
-// Software policy: bounded release window (HARDWARE.md).
+// Software policy: bounded release window (SAFETY.md).
 constexpr unsigned kForwardReleaseMaxMs = 405;
 /// Slower reverse (short ramp): HOME expected near 0.65-0.75 s; the count
 /// itself would end near 0.85 s.
@@ -113,7 +113,7 @@ constexpr unsigned kStopLatencyMs = 45;         ///< <= 3 polls; Windows <= 15 m
 /// 196 steps of the edge (LOCK curve, REG6A=0xFF). The model predicts release
 /// at 36/62/115/156 ms for 20/60/196/350 steps, plus up to one poll. Linux
 /// observed 155 ms before a sensor stop and 63 ms before a count return.
-/// A shallow reverse may meet the edge during deceleration (HARDWARE.md).
+/// A shallow reverse may meet the edge during deceleration (SAFETY.md).
 constexpr unsigned kShallowStartReleaseMs = 125;
 
 /**

@@ -2,7 +2,7 @@
 
 /*
  * opticbook4800_button_watch: read-only watcher of the front-panel buttons,
- * for checking native SANE sensor access (docs/DEVELOPMENT.md,
+ * for checking native SANE sensor access (docs/HARDWARE.md,
  * "Physical buttons").
  *
  * A SANE frontend that only opens the opticbook4800 device and reads its
@@ -13,7 +13,7 @@
  * "... not recognized"), including the confirmed Delete code 0x40.
  *
  * Build: gcc -std=c99 -D_DEFAULT_SOURCE -Wall -Wextra -o button-watch \
- *            tools/opticbook4800_button_watch.c -lsane
+ *            tests/sane/opticbook4800_button_watch.c -lsane
  * Usage: button-watch [SECONDS [PERIOD_MS]]   (defaults 120 and 250; Ctrl-C
  *        ends early and still closes the device)
  */

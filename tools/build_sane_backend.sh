@@ -50,14 +50,14 @@ case "$1" in
             echo 'HARDWARE build: an authorized SANE frontend (scanimage, XSane) will be'
             echo 'able to start full or selected-area RGB/gray scans at any integer 100..1200 dpi (E1, LockPosition,'
             echo 'calibration, scan, automatic return), plus material-first HOME recovery.'
-            echo 'Standard recovery and shallow LockPosition were physically exercised on 25 November.'
-            echo 'Custom resolution validation passed on 28 November; includes native button sensors.'
+            echo 'Standard recovery and shallow LockPosition were physically exercised.'
+            echo 'Representative custom resolutions were physically exercised; includes native button sensors.'
             echo 'Sensor queries read endpoint 0x83 between acquisitions; never start an acquisition.'
             echo 'Early cancellation is physically exercised in representative profiles.'
             echo '1200 dpi normal acquisitions are physically exercised;'
             echo '300-dpi first-block cancellation and restart are physically exercised.'
-            echo 'Selected-area acquisition passed the comparative physical campaign; see docs/DEVELOPMENT.md.'
-            echo 'Firmware standby and wake were physically exercised; see docs/DEVELOPMENT.md for scope and remaining edge cases.'
+            echo 'Selected-area acquisition passed the comparative physical campaign; see docs/VALIDATION.md.'
+            echo 'Firmware standby and wake were physically exercised; see docs/VALIDATION.md for scope and remaining edge cases.'
             if ! read -r -p 'Build the hardware backend? [y/N] ' answer ||
                 [[ "${answer,,}" != 'y' && "${answer,,}" != 'yes' ]]; then
                 echo 'Nothing built.' >&2
@@ -95,12 +95,12 @@ from opticbook4800_sources import SANE_SOURCES, SOURCES
 print(' '.join(SANE_SOURCES + tuple('sane/backend/opticbook4800/' + s for s in SOURCES)))")"
 mkdir -p "$(dirname "$out")"
 # -O1 as in the documented trial-tool build that was physically validated
-# (docs/DEVELOPMENT.md): the library must not differ from it by optimization.
+# Keep the qualified optimization level.
 # Warning flags do not change code generation.
 # -Wl,--build-id writes the identifier that the scanner.log environment banner
 # reports, so a log can be matched to the exact binary. OPTICBOOK4800_DEBUG_INFO=1
 # adds -g (debug symbols for gdb/coredumpctl/addr2line); it does not change the
-# generated code. See docs/DEVELOPMENT.md, "Diagnostics".
+# generated code. See docs/TROUBLESHOOTING.md.
 # Linux/ELF: keep process-local admission/incident provenance across SANE's
 # exit/dlclose/reinit cycles. Previously GNU unique C++ exports incidentally
 # pinned the DSO on glibc; make that lifetime explicit while hiding them.

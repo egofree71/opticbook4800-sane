@@ -133,7 +133,7 @@ constexpr unsigned kFeedPollMs = 10;
 constexpr unsigned kMainScanFinishPolls = 100; // up to ~1 s
 constexpr unsigned kMainScanFinishPollMs = 10;
 
-// Observed (USB, seven Windows cancellations; HARDWARE.md): reproduce the
+// Observed (USB, seven Windows cancellations; SAFETY.md): reproduce the
 // measured tail-to-8D and SCAN-clear-ack-to-core intervals, not silicon minima.
 constexpr unsigned kCancelTailToCoreMs = 15;
 constexpr unsigned kCancelClearToCoreMs = 3;
@@ -1292,7 +1292,7 @@ bool BoundedScanUsbPort::cancel_image_and_rest()
         if (usb_.bulk_in(kBulkInEndpoint, discard.data(), discard.size(), kCancelBulkTimeoutMs) !=
             static_cast<int>(discard.size()))
             return deny_unlocked("cancel: image transfer termination failed");
-        // Observed (USB, seven Windows cancellations; HARDWARE.md):
+        // Observed (USB, seven Windows cancellations; SAFETY.md):
         // tail completion to 8D submission is 14.328-15.433 ms. Match the
         // approximate pacing; a silicon minimum has not been established.
         usb_.pause_ms(kCancelTailToCoreMs);

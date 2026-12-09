@@ -3,7 +3,7 @@ Upstream-Name: opticbook4800-sane
 Source: https://github.com/egofree71/opticbook4800-sane
 
 Files: debian/* sane/udev/* tools/provision_scanner_state.py
- docs/upstream/sane-opticbook4800.man
+ man/sane-opticbook4800.5
 Copyright: 2026 Philippe De Pol
 License: GPL-2.0+
 

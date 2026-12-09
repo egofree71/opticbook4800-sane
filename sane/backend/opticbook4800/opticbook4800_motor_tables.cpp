@@ -4,7 +4,7 @@
  * @file
  * @brief Pure GL845 motor-curve generator and bounded feed-distance split.
  *
- * See HARDWARE.md (motor-table reconstruction).
+ * See HARDWARE.md (Motor curves).
  * No hardware I/O or safety authorization is present.
  */
 #include "opticbook4800_motor_tables.h"

@@ -23,7 +23,7 @@ namespace opticbook4800 {
  * @brief Two-point offset and single-point gain rule for RGB16 calibration.
  *
  * Derived (USB, RGB 300 dpi, and vendor configuration): replay of the five
- * one-line reads reproduces all 33 vendor AFE words (see HARDWARE.md).
+ * one-line reads reproduces all 33 vendor AFE words (see VALIDATION.md).
  *
  *  - Offsets: mean of the ten shielded pixels 5..14 (`OPTICALBLACK=5,10`)
  *    at offset codes 0x080 and 0x0FF; the code is the smallest one whose
@@ -50,7 +50,7 @@ namespace opticbook4800 {
  * USB replay at 600 dpi reproduces
  * the gains and first offsets exactly, later offsets within one code;
  * 1200-dpi RGB/gray replay also matches gains and offsets within one code
- * (see HARDWARE.md for the profile-specific validation).
+ * (see VALIDATION.md for the profile-specific validation).
  */
 class RgbAfeFeedback final : public AfeFeedbackPolicy {
 public:

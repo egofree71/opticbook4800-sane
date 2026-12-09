@@ -4,7 +4,7 @@
  * @file
  * @brief Host pause after every GL845 vendor control-IN request.
  *
- * Derived (binary analysis, vendor driver 1.4.30.0): every control-IN
+ * Derived (binary analysis of the Windows driver): every control-IN
  * read ends with a 0.1 ms pause on success or failure; writes do not.
  * Observed (USB, 300 dpi): the minimum post-read gap is 106.8 us.
  * See HARDWARE.md for timing evidence.

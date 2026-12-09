@@ -242,7 +242,7 @@ class PackageBuildTests(unittest.TestCase):
                         'sane/udev/70-opticbook4800.rules',
                         'sane/udev/99-opticbook4800.rules',
                         'tools/provision_scanner_state.py',
-                        'docs/upstream/sane-opticbook4800.man']:
+                        'man/sane-opticbook4800.5']:
                 dest = base / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(ROOT / rel, dest)

@@ -59,7 +59,7 @@ int recover_home(ScanJournal& journal, ScanUsbTransactions& usb, LockPositionClo
                  "HOME recovery failed: " + report.reason + "\n" +
                  (report.outcome == HomeRecoveryOutcome::UNCERTAIN ?
                   "The motor was powered. Position: UNCERTAIN. Do NOT rerun; power off and "
-                  "inspect; use the Windows driver if the carriage is not at HOME." :
+                  "inspect at rest. Never move the carriage by hand. Obtain verified physical recovery before further Linux use; see docs/SAFETY.md." :
                   "Refused before motor power (E1 was written). Power off before anything else."));
     return 1;
 }

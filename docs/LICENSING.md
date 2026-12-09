@@ -20,12 +20,16 @@ model generalizes the datasheet equation also used by SANE. The production
 implementation records necessary device configuration, observed USB
 behavior and derived arithmetic, with Linux-specific safety policy.
 The initialization profile is derived from manufacturer register settings
-and cross-checked with USB observations; REG02 is adjusted for safe
-initialization. No manufacturer configuration file, driver binary, raw USB
-capture, scanned page or private analysis document is distributed here.
+and cross-checked with Windows USB observations; REG02 is adjusted for safe
+initialization. The provenance describes interoperability facts, not a license
+for the manufacturer's original files. No manufacturer configuration file, driver binary, raw USB
+capture or scanned page is distributed here.
 
-See [Hardware](HARDWARE.md#technical-references-and-remaining-limits) for
+See [Hardware](HARDWARE.md#technical-references-and-open-questions) for
 technical references and [Image pipeline](IMAGE_PIPELINE.md) for the
 independently expressed calibration and image models. Preserve existing
 notices and identify the origin and terms of any future third-party import.
 The project is independent of Plustek, Genesys Logic and the SANE project.
+
+The scanner illustration was generated for this project using ChatGPT. It is
+made available under CC0-1.0 to the extent that applicable rights permit.
