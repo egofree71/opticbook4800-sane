@@ -7,6 +7,7 @@ A temporary prefix and simulated system tools prevent host changes.
 from pathlib import Path
 import os
 import fcntl
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -146,6 +147,35 @@ class InstallerTest(unittest.TestCase):
                          ['apt-get install -y python3 sane-utils'])
         self.assertFalse([c for c in self.calls() if 'systemctl disable' in c or
                           'systemctl start' in c or 'systemctl enable' in c])
+
+    def test_source_install_requests_build_dependencies(self):
+        # Exercise the default installer path without a compiler or hardware.
+        # A temporary source tree replaces only the compilation script.
+        repo = self.root.parent / 'source'
+        tools = repo / 'tools'
+        tools.mkdir(parents=True)
+        for name in ('install_opticbook4800.sh', 'provision_scanner_state.py'):
+            shutil.copy2(ROOT / 'tools' / name, tools / name)
+        shutil.copytree(ROOT / 'sane' / 'udev', repo / 'sane' / 'udev')
+        build = tools / 'build_sane_backend.sh'
+        build.write_text("""#!/bin/bash
+set -eu
+[[ "$1" == --hardware ]]
+for package in g++ pkg-config libusb-1.0-0-dev libsane-dev; do
+    grep -qx "$package" "$FAKE_STATE/packages"
+done
+cd "$(dirname "$0")/.."
+mkdir -p build
+printf 'compiled backend' > build/libsane-opticbook4800.so.1
+""")
+        build.chmod(0o755)
+        result = subprocess.run(['bash', str(tools / INSTALLER.name)],
+                                env=self.env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual([c for c in self.calls() if c.startswith('apt-get')],
+                         ['apt-get install -y g++ pkg-config libusb-1.0-0-dev libsane-dev'])
+        self.assertEqual((self.libdir / 'libsane-opticbook4800.so.1').read_bytes(),
+                         b'compiled backend')
 
     def create_old_installation(self, state='enabled', active=True):
         paths = [

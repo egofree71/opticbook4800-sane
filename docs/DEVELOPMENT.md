@@ -86,21 +86,12 @@ claim physical validation from successful simulated USB transactions.
 
 ## Hardware build and source installation
 
-The hardware build needs the real libusb headers in addition to the simulation
-dependencies. On Debian-family distributions:
+For ordinary installation, follow the [README](../README.md#from-source).
+The source installer on Debian, Ubuntu and Linux Mint installs missing
+build and runtime dependencies and compiles the backend itself. There is
+no need to compile separately. To inspect the installation:
 
 ```sh
-sudo apt install build-essential pkg-config libusb-1.0-0-dev libsane-dev
-./tools/build_sane_backend.sh --hardware
-```
-
-This builds with a confirmation prompt and does not move or access the scanner.
-`--hardware-package` is the noninteractive, build-only mode used by the native
-packages. Prefer the packages for deployment; the source installer below is for
-development on Debian, Ubuntu and Linux Mint:
-
-```sh
-./tools/install_opticbook4800.sh
 ./tools/install_opticbook4800.sh status
 ```
 
@@ -109,8 +100,19 @@ before installing or replacing the driver. The installer registers the library
 with SANE, provisions the shared state and installs the administrator udev
 rules. It refuses to overwrite a package-managed install, a busy or insecure
 state or an unresolved legacy installation, rather than attempting an unsafe
-automatic migration. `--library FILE` installs a previously built standard
-library; check its identity first. Never replace the lock inode.
+automatic migration. Never replace the lock inode.
+
+For development only, build the hardware library without installing it:
+
+```sh
+sudo apt install g++ python3 pkg-config libusb-1.0-0-dev libsane-dev
+./tools/build_sane_backend.sh --hardware
+```
+
+This builds with a confirmation prompt and does not move or access the scanner.
+`--hardware-package` is the noninteractive, build-only mode used by the native
+packages. `./tools/install_opticbook4800.sh --library FILE` installs a previously
+built standard library without recompiling; check its identity first.
 
 ## Native packages
 

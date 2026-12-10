@@ -163,7 +163,7 @@ cmd_install() {
 
     # 1. Distribution packages (Debian, Ubuntu, Linux Mint: apt).
     local wanted=(python3 sane-utils) missing=()
-    [[ -z "$library" ]] && wanted+=(g++ libusb-1.0-0-dev libsane-dev)
+    [[ -z "$library" ]] && wanted+=(g++ pkg-config libusb-1.0-0-dev libsane-dev)
     for package in "${wanted[@]}"; do package_installed "$package" || missing+=("$package"); done
     if (( ${#missing[@]} )); then
         command -v "${apt_cmd[0]}" > /dev/null 2>&1 ||

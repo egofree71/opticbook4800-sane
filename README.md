@@ -28,6 +28,8 @@ required). XSane, Skanlite and `scanimage` can also use the driver.
 
 ## Installation
 
+### From packages (recommended)
+
 **[Download installation packages](https://github.com/egofree71/opticbook4800-sane/releases)**
 
 Open the desired release and download its `.deb` or `.rpm` directly from
@@ -43,7 +45,7 @@ The seven CI environments are tested with the reference builds, and Mint 22.3
 has also been exercised with the shared DEB. These targets are not a guarantee
 of compatibility with every distribution or hardware revision. If no release is
 published yet, see the
-[source build instructions](docs/DEVELOPMENT.md#hardware-build-and-source-installation).
+[source installation instructions](#from-source).
 
 Close every scanner application and wait until the carriage is at rest before
 installing, upgrading or removing the package. Open a terminal in the download
@@ -67,6 +69,33 @@ verification error, stop and report it.
 To remove the package: `sudo apt purge opticbook4800-sane`,
 `sudo dnf remove opticbook4800-sane` or `sudo zypper remove opticbook4800-sane`.
 
+### From source
+
+On Debian, Ubuntu or Linux Mint, download and extract the source archive
+(or clone this repository), then open a terminal in the extracted source
+directory. Close all scanner applications and wait until the carriage is at
+rest. If the driver was installed from a package, purge that package first
+with `sudo apt purge opticbook4800-sane`.
+
+Run as your ordinary user:
+
+```sh
+./tools/install_opticbook4800.sh
+```
+
+The installer installs missing dependencies, builds the backend and configures
+SANE and USB access. Answer `y` when asked to build the hardware backend.
+For installer diagnostics and other build methods, see
+[Development](docs/DEVELOPMENT.md#hardware-build-and-source-installation).
+
+### Check scanner access
+
+Connect and power on the scanner, then run:
+
+```sh
+scanimage -L
+```
+
 On a logind desktop no group enrollment is normally required. Use the scanner
 as an ordinary user and never run the scanning frontend with `sudo`. For
 headless systems, see [access and permissions](docs/TROUBLESHOOTING.md#access-and-permissions).
@@ -74,7 +103,6 @@ headless systems, see [access and permissions](docs/TROUBLESHOOTING.md#access-an
 ## Using SANE
 
 ```sh
-scanimage -L
 scanimage -d opticbook4800:opticbook4800 --mode Color \
     --resolution 300 --format=pnm > page.ppm
 ```
@@ -98,7 +126,8 @@ The backend exposes the native buttons; the frontend decides what each button
 does. Use only one button-polling frontend at a time. Page numbering, rotation,
 document saving and the automatic standby policy belong to the frontend. The
 options are described in the `sane-opticbook4800(5)` manual page
-(`man sane-opticbook4800`).
+(`man sane-opticbook4800` with a package installation, or
+[the manual source](man/sane-opticbook4800.5)).
 
 ## Safety
 
