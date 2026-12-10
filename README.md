@@ -136,6 +136,8 @@ or recovery from every mechanical fault. Details are in
 
 ## Feedback and license
 
+Copyright © 2026 Philippe De Pol.
+
 Bug reports, hardware reports and suggestions are welcome through GitHub Issues;
 see [Reporting a problem](docs/TROUBLESHOOTING.md#reporting-a-problem).
 
