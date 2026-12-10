@@ -1,3 +1,10 @@
+opticbook4800-sane (1.0.0-1) unstable; urgency=medium
+
+  * Prepare the first stable public release.
+  * Harmonize installation instructions and license metadata.
+
+ -- Philippe De Pol <opticbook4800.linux@gmail.com>  Thu, 10 Dec 2026 11:00:00 +0100
+
 opticbook4800-sane (0.1.0~pre1-5) unstable; urgency=medium
 
   * Prepare the standalone distribution source tree and public regression suite.

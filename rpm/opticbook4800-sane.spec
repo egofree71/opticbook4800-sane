@@ -7,8 +7,8 @@
 %global __provides_exclude_from ^%{_libdir}/sane/.*$
 
 Name:           opticbook4800-sane
-Version:        0.1.0~pre1
-Release:        5%{?dist}
+Version:        1.0.0
+Release:        1%{?dist}
 Summary:        SANE backend for the Plustek OpticBook 4800
 License:        GPL-2.0-or-later AND (GPL-2.0-or-later WITH SANE-exception)
 URL:            https://github.com/egofree71/opticbook4800-sane

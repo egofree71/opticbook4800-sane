@@ -1,14 +1,13 @@
 version = 1
 
-# Original backend library; preserve any third-party notices on future imports.
+# Backend library (preserve file-level notices).
 [[annotations]]
 path = ["sane/backend/**", "sane/standalone/**"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Philippe De Pol"
 SPDX-License-Identifier = "GPL-2.0-or-later WITH SANE-exception"
 
-# Independent programs, tests, build and installation files, project documents.
-# These annotations do not authorize publication of third-party material.
+# Independent tools, tests, packaging and documentation.
 [[annotations]]
 path = [
     ".gitignore",

@@ -44,24 +44,23 @@ has also been exercised with the shared DEB. These targets are not a guarantee
 of compatibility with every distribution or hardware revision. If no release is
 published yet, see the
 [source build instructions](docs/DEVELOPMENT.md#hardware-build-and-source-installation).
-Pre-releases appear on the same Releases page.
 
 Close every scanner application and wait until the carriage is at rest before
-installing, upgrading or removing the package. Then install a trusted local
-package:
+installing, upgrading or removing the package. Open a terminal in the download
+directory containing only one version of the driver package:
 
 ```sh
-sudo apt install ./opticbook4800-sane_VERSION_amd64.deb   # Debian, Ubuntu, Mint
-sudo dnf install ./FILE.rpm                                # Fedora
-sudo zypper install ./FILE.rpm                             # openSUSE
+sudo apt install ./opticbook4800-sane*.deb     # Debian, Ubuntu, Mint
+sudo dnf install ./opticbook4800-sane*.rpm     # Fedora
+sudo zypper install ./opticbook4800-sane*.rpm  # openSUSE
 ```
 
-Replace the filename with the one you downloaded. To check a download, put
+To check a download, put
 `SHA256SUMS` next to it and run `sha256sum --ignore-missing --check SHA256SUMS`;
 the intended file must be reported OK. Checksums are not package signatures.
 
 The initial RPMs are unsigned. If openSUSE refuses an unsigned local RPM, use
-`sudo zypper install --allow-unsigned-rpm ./FILE.rpm` for that verified file
+`sudo zypper install --allow-unsigned-rpm ./opticbook4800-sane*.rpm` for that verified file
 only, and do not change the system-wide signature policy. For any other
 verification error, stop and report it.
 
@@ -136,6 +135,9 @@ or recovery from every mechanical fault. Details are in
 | [Licensing](docs/LICENSING.md) | Source scope, provenance and notices |
 
 ## Feedback and license
+
+Bug reports, hardware reports and suggestions are welcome through GitHub Issues;
+see [Reporting a problem](docs/TROUBLESHOOTING.md#reporting-a-problem).
 
 This is an independent project, not an official Plustek or SANE release. The
 backend library is licensed under GPL-2.0-or-later with the SANE linking
