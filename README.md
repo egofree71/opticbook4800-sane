@@ -10,6 +10,15 @@ No background daemon or root privileges are needed for ordinary scanning.
        alt="Illustration of the Plustek OpticBook 4800 book scanner">
 </p>
 
+## Supported hardware
+
+This driver supports the Plustek OpticBook 4800 with USB ID `07b3:1301`
+(Genesys Logic GL845). The variant identified as OpticBook 4800 New
+(USB ID `07b3:1823`) is not supported or tested.
+
+To check your scanner before installation, connect and power it on, then
+run `lsusb` and look for the USB ID `07b3:1301`.
+
 ## Features
 
 - Color (RGB8), hardware grayscale and 1-bit black-and-white scanning.
