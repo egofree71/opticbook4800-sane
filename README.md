@@ -66,6 +66,12 @@ sudo dnf install ./opticbook4800-sane*.rpm     # Fedora
 sudo zypper install ./opticbook4800-sane*.rpm  # openSUSE
 ```
 
+**APT note (Debian, Ubuntu, Linux Mint):** When installing a local DEB, APT
+may report `Download is performed unsandboxed as root` because the `_apt`
+system user cannot access the downloaded file. If installation completes
+successfully, no action is needed. Do not create a new `_apt` account or
+change your home directory permissions just to remove this warning.
+
 To check a download, put
 `SHA256SUMS` next to it and run `sha256sum --ignore-missing --check SHA256SUMS`;
 the intended file must be reported OK. Checksums are not package signatures.
