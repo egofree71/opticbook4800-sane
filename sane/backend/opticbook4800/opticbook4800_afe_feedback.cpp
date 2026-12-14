@@ -100,7 +100,7 @@ bool RgbAfeFeedback::solve_offsets()
         std::int64_t code = numerator / rise;
         if (numerator > 0 && numerator % rise != 0) ++code;
         if (code < -kMaxOffsetMagnitude || code > kMaxOffsetMagnitude) {
-            clamped_ = true;
+            offset_limit_mask_ |= 1u << lane;
             code = std::max<std::int64_t>(-kMaxOffsetMagnitude, std::min<std::int64_t>(kMaxOffsetMagnitude, code));
         }
 
@@ -120,7 +120,10 @@ bool RgbAfeFeedback::raise_offsets(std::uint32_t level)
         const std::int64_t steps =
             std::int64_t(level) * std::int64_t(speed_.black_count) * kCodeSpan / rise;
         std::int64_t code = offsets_[lane] + steps;
-        if (code > kMaxOffsetMagnitude) { clamped_ = true; code = kMaxOffsetMagnitude; }
+        if (code > kMaxOffsetMagnitude) {
+            offset_limit_mask_ |= 1u << lane;
+            code = kMaxOffsetMagnitude;
+        }
         offsets_[lane] = static_cast<int>(code);
     }
 
@@ -183,12 +186,13 @@ bool RgbAfeFeedback::select_feedback_words(
             }
 
             const auto level = static_cast<std::uint16_t>(best / kWhiteWindow);
+            white_levels_[lane] = level;
             if (level == 0) return fail(); // Unlit line: no defined gain.
             std::uint8_t code = 0;
             if (level >= kAdcFullScale) {
-                clamped_ = true; // Clipped at the minimum gain already.
+                white_saturation_mask_ |= 1u << lane; // Clipped at minimum gain.
             } else if (!estimate_afe_pga_code(0, level, kWhiteTarget, code)) {
-                clamped_ = true; // Target needs more than the PGA maximum.
+                gain_limit_mask_ |= 1u << lane; // Target needs more than the PGA maximum.
                 code = kMaxPgaCode;
             }
 

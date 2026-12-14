@@ -83,9 +83,45 @@ void test_nominal_sequence()
           same(words, {{5, 0x003}, {6, 0x00c}, {7, 0x106}}), "Dark offsets differ");
     check(feedback.select_bright_words(words) &&
           same(words, {{5, 0x008}, {6, 0x011}, {7, 0x101}}), "Bright offsets differ");
-    check(!feedback.failed() && !feedback.clamped(), "Nominal run flagged");
+    check(!feedback.failed() && !feedback.clamped() && !feedback.has_quality_risk() &&
+          feedback.white_levels() == std::array<std::uint16_t, 3>{{21845, 10923, 60000}},
+          "Nominal run flagged or white peaks differ");
     check(!feedback.select_bright_words(words) && feedback.failed() && words.empty(),
           "Feedback reusable after completion");
+}
+
+void test_limit_diagnostics()
+{
+    // Synthetic lines with independent white and offset limits in selected lanes.
+    for (unsigned variant = 0; variant < 5; ++variant) {
+        RgbAfeFeedback feedback;
+        std::vector<AfeReferenceWord> words;
+        const bool early_offset = variant == 2;
+        const bool late_offset = variant == 3;
+        const bool raise_limit = variant == 4;
+        check(feedback.select_initial_words(words) &&
+              feedback.select_feedback_words(0, flat_line(512, 12740, 11860,
+                  early_offset ? 60000 : 13660), words) &&
+              feedback.select_feedback_words(1, flat_line(512, 25440, 24560,
+                  early_offset ? 60100 : 26360), words), "First probes failed");
+        check(feedback.select_feedback_words(2, flat_line(2597, 9000,
+                  variant == 1 ? 65535 : 20000, 10000), words) &&
+              feedback.gains()[0] == 63 && feedback.gains()[2] == 63 &&
+              feedback.white_levels()[0] == 9000 && feedback.white_levels()[2] == 10000,
+              "Gain-limited white measurement differs");
+        check(feedback.select_feedback_words(3, flat_line(512,
+                  late_offset ? 60000 : 12740, raise_limit ? 1 : 11860, 13660), words) &&
+              feedback.select_feedback_words(4, flat_line(512,
+                  late_offset ? 60100 : 25440, raise_limit ? 128 : 24560, 26360), words) &&
+              feedback.select_dark_words(words) && feedback.select_bright_words(words),
+              "Second probes or final offsets failed");
+        const unsigned expected_offset = early_offset ? 4u : late_offset ? 1u : raise_limit ? 2u : 0u;
+        check(feedback.clamped() && !feedback.failed() && feedback.gain_limit_mask() == 5 &&
+              feedback.white_saturation_mask() == (variant == 1 ? 2u : 0u) &&
+              feedback.offset_limit_mask() == expected_offset &&
+              feedback.has_quality_risk() == (variant != 0),
+              "Independent AFE limit causes or latched quality-risk decision differ");
+    }
 }
 
 void test_refusals()
@@ -145,6 +181,7 @@ int main()
 {
     try {
         test_nominal_sequence();
+        test_limit_diagnostics();
         test_refusals();
     } catch (const std::exception& error) {
         std::fprintf(stderr, "FAILED: %s\n", error.what());

@@ -102,7 +102,7 @@ Prepared prepare_e1(ScanJournal& journal, ScanUsbTransactions& usb,
                     bool require_idle_e1_kept = false);
 
 /** @brief Identifies the source revision in every run's output. */
-constexpr const char* kScanRevision = "opticbook4800-scan 2026-12-05 host-polling";
+constexpr const char* kScanRevision = "opticbook4800-scan 2026-12-14 afe-limits";
 
 #if defined(OPTICBOOK4800_STANDARD_RUNTIME)
 /** Production monotonic clock shared by referencing and lamp timing. */
@@ -201,7 +201,8 @@ void credit_lock_lamp_time(BoundedScanUsbPort& port, const LockPositionReport& l
  * @param stationary_boundary Fixture-only observer; null in the SANE backend.
  * @param cached Matching, still-valid host calibration selected by the
  * session owner, or null for a full calibration.
- * @param completed Receives freshly calibrated data only on normal completion.
+ * @param completed Receives freshly calibrated data only on normal completion
+ *        with reusable shading and no offset limit or minimum-gain saturation.
  * @param observer Optional host-only completion notification after the complete image
  * and checked SCAN clear, before passive HOME confirmation.
  * @return 0 for a complete raw frame, 2 for clean cancellation, 1 for a reported failure.

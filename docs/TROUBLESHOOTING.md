@@ -71,6 +71,21 @@ carriage.
 Unexpected exceptions retain their phase and first-error context and are
 translated at the SANE boundary to `NO_MEM` or `IO_ERROR`.
 
+## AFE calibration limits
+
+The calibration summary records the RGB gain codes, offsets, white peaks at
+minimum gain (16-bit ADC units), and affected channels for each limit (`-`
+means none). A zero white peak is unavailable or unlit; consult the completion
+status and any error diagnostics. In earlier versions, all AFE limits were
+reported as `CLAMPED: image quality is suspect`.
+
+An unreachable gain target alone is informational: the gain is at its hardware
+ceiling, and a successfully built shading table compensates the measured white
+level. A low optical signal can still reduce image quality, and shading cannot
+recover lost detail. Minimum-gain saturation or offset limits remain
+warnings and prevent calibration reuse. If images have noise, a colour cast or
+clipping, report the calibration summary together with the scan settings.
+
 ## Reporting a problem
 
 Open an issue and include:

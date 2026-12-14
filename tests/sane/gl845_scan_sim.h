@@ -96,6 +96,8 @@ struct Gl845Sim final : ScanUsbTransactions {
     bool cancel_during_lock = false;
     bool cancel_during_positioning = false;
     bool stall_positioning = false;
+    std::array<long, 3> calibration_black_base{{-60, -940, -1330}}; ///< Synthetic black intercepts.
+    std::array<long, 3> calibration_white{{11000, 14000, 12500}}; ///< Synthetic lit levels at PGA 0.
     bool absolute_image = false; ///< Standard SANE path; legacy fixtures use local byte offsets.
     unsigned first_main_bulk_delay_ms = 0; ///< Test-only real-time scheduling window.
     std::string prefix_gate; ///< Test-only release file after eight full image blocks.
@@ -821,12 +823,10 @@ private:
         const std::uint32_t width = static_cast<std::uint32_t>((regs[0x32] << 8) | regs[0x33]) - start;
         const std::uint32_t pixel = (offset / 6) % width;
         const unsigned lane = (offset % 6) / 2;
-        static const long base[3] = {-60, -940, -1330};
-        static const long white[3] = {11000, 14000, 12500};
         const std::uint16_t code = afe[5 + lane];
         const long signed_code = (code & 0x100) ? -long(code & 0xff) : long(code);
         const bool flat = flat_black_from_read > 0 && ahb_reads >= unsigned(flat_black_from_read);
-        long level = base[lane] + (flat ? 0 : 100 * signed_code);
+        long level = calibration_black_base[lane] + (flat ? 0 : 100 * signed_code);
         // Optical black is a fixed sensor region, not a window offset.
         // The synthetic shielded region must contain the configured
         // OPTICALBLACK windows (5..14, 8..27 and 16..55 respectively).
@@ -834,7 +834,7 @@ private:
         const unsigned period = (unsigned(regs[0x38]) << 8) | regs[0x39];
         const unsigned black_pixels = regs[0x5a] == 0xc0 ? 80 : period == 5500 ? 40 : 20;
         if ((regs[0x03] & 0x10) && start + pixel >= 0x14 + black_pixels)
-            level += white[lane] * 63 * 6 / (63 + 5 * (63 - long(afe[2 + lane] & 0x3f)));
+            level += calibration_white[lane] * 63 * 6 / (63 + 5 * (63 - long(afe[2 + lane] & 0x3f)));
         level = std::max(0L, std::min(65535L, level));
         return static_cast<std::uint8_t>((offset & 1) ? level >> 8 : level);
     }

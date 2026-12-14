@@ -41,7 +41,9 @@ namespace opticbook4800 {
  * limit the consequence of an incorrect estimate to exposure quality.
  *
  * Out-of-range results are clamped to the AFE limits and reported by
- * clamped(). A measurement with no usable offset response, or an unlit
+ * clamped(). Only offset limits and saturation at minimum gain block
+ * calibration reuse; a gain ceiling alone does not invalidate the shading.
+ * A measurement with no usable offset response, or an unlit
  * white line, has no defined result and fails; the owner then stops.
  *
  * Vendor configuration: Speed2 (600 dpi) uses OPTICALBLACK=8,20 and
@@ -74,8 +76,16 @@ public:
     /** @copydoc AfeFeedbackPolicy::select_bright_words */
     bool select_bright_words(std::vector<AfeReferenceWord>& words) override;
 
-    /** True if a gain or offset had to be clamped; image quality may be suspect. */
-    bool clamped() const noexcept { return clamped_; }
+    /** True if any AFE limit was encountered during feedback. */
+    bool clamped() const noexcept { return gain_limit_mask_ || has_quality_risk(); }
+    /** True if saturation or an out-of-range offset may have clipped image data. */
+    bool has_quality_risk() const noexcept { return offset_limit_mask_ || white_saturation_mask_; }
+    /** RGB channel masks (bits 0..2), latched for the whole feedback sequence. */
+    unsigned gain_limit_mask() const noexcept { return gain_limit_mask_; }
+    unsigned offset_limit_mask() const noexcept { return offset_limit_mask_; }
+    unsigned white_saturation_mask() const noexcept { return white_saturation_mask_; }
+    /** Brightest eight-pixel mean at minimum gain, ADC units; zero before measurement. */
+    const std::array<std::uint16_t, 3>& white_levels() const noexcept { return white_levels_; }
     bool failed() const noexcept { return stage_ == Stage::FAILED; }
     /** @brief Selected PGA codes per lane; valid after the third line. */
     const std::array<std::uint8_t, 3>& gains() const noexcept { return gains_; }
@@ -127,7 +137,10 @@ private:
     std::array<std::uint32_t, 3> high_{};  ///< Black sums at offset 0x0FF.
     std::array<std::uint8_t, 3> gains_{};
     std::array<int, 3> offsets_{};
-    bool clamped_ = false;
+    std::array<std::uint16_t, 3> white_levels_{};
+    unsigned gain_limit_mask_ = 0;
+    unsigned offset_limit_mask_ = 0;
+    unsigned white_saturation_mask_ = 0;
 };
 
 } // namespace opticbook4800

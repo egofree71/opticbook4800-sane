@@ -98,6 +98,13 @@ The comparisons against reference captures quoted above were run in the
 maintainer's separate research tree and are not distributed; only their
 results are summarized here.
 
+Synthetic AFE-limit cases also cover a gain target above the PGA maximum,
+minimum-gain saturation and offset extrapolation/raise limits. The runtime
+simulation verifies that a gain ceiling alone permits reuse of the final AFE
+words and shading upload, while saturation and offset limits do not enter the
+cache. The gain-limited reuse path has not yet been physically exercised on a
+scanner exhibiting that limit; this coverage does not establish image quality.
+
 ## Package acceptance
 
 Acceptance of a native package covers ordinary-user discovery and acquisition,

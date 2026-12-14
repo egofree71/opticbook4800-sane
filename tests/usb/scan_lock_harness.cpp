@@ -636,6 +636,73 @@ void test_cached_calibration(const std::string& root)
     }
 }
 
+// Synthetic AFE limit cases through the acquisition runtime used by SANE.
+// These verify cache eligibility, not physical image quality.
+void test_afe_limit_cache(const std::string& root)
+{
+    for (unsigned variant = 0; variant < 3; ++variant) {
+        const auto path = make_directory(root, "cache-afe-limit-" + std::to_string(variant));
+        ScanJournal::SessionState state;
+        Gl845Sim sim;
+        sim.set_cold_state();
+        sim.position = kParkedBehindEdge;
+        sim.unacked_write_budget = kE1UnackedTransfers;
+        sim.agohome_park_depth = -kParkedBehindEdge;
+        sim.calibration_white[0] = 9000; // Red target beyond PGA ceiling.
+        if (variant == 1) sim.calibration_white[1] = 65535; // Green saturation.
+        if (variant == 2) sim.calibration_black_base[1] = 26000; // Green offset below -255.
+        SimClock clock(sim);
+        const auto plan = fixture_scan_plan(ScanProfile::FULL_PLATEN_300, MainStartMode::RGB);
+        CalibrationResult result;
+        {
+            ScanJournal journal(path.c_str(), state, false, true);
+            MemoryOutput output;
+            check(acquire_scan(journal, sim, output, plan, ScanReferencing(&clock),
+                               nullptr, nullptr, nullptr, &result) == 0 &&
+                  journal.last_state() == SessionEvent::SCAN_RESTED && sim.hazards.empty(),
+                  "AFE limit fixture did not complete and rest");
+        }
+        const auto logfile = path + "/scanner.log";
+        check(scanner_log::contains(logfile, "gain target beyond PGA maximum: R") &&
+              scanner_log::contains(logfile, variant == 0 ? " INFO scan: Calibration: performed" :
+                                                             " WARN scan: Calibration: performed"),
+              "Wrong calibration limit or log severity");
+        check(scanner_log::contains(logfile, variant == 1 ? "white saturated at minimum gain: G" :
+                                                            "white saturated at minimum gain: -") &&
+              scanner_log::contains(logfile, variant == 2 ? "offset out of range: G" :
+                                                            "offset out of range: -"),
+              "Wrong saturation or offset diagnostic");
+        check(result.shading.bulk_bytes.empty() == (variant != 0),
+              "Wrong calibration cache eligibility for AFE limit");
+        if (variant != 0) continue;
+        check(result.afe[0] == 63, "Cached gain is not the selected PGA ceiling");
+        const auto reads = sim.ahb_reads;
+        const auto moves = sim.moves;
+        const auto uploads = sim.uploads.size();
+        const auto final_afe = sim.afe;
+        sim.unacked_write_budget = 5;
+        {
+            ScanJournal journal(path.c_str(), state, false, true);
+            MemoryOutput output;
+            check(acquire_scan(journal, sim, output, plan, ScanReferencing(&clock),
+                               nullptr, nullptr, &result) == 0 &&
+                  journal.last_state() == SessionEvent::SCAN_RESTED && sim.hazards.empty(),
+                  "Gain-limited cached acquisition failed");
+        }
+        check(sim.moves == moves + 4 && sim.ahb_reads == reads + 1 && sim.afe == final_afe,
+              "Gain-limited cache did not follow the standard direct path");
+        unsigned shading = 0;
+        for (std::size_t i = uploads; i < sim.uploads.size(); ++i) {
+            if (sim.uploads[i].address != 0x10014000) continue;
+            ++shading;
+            check(sim.uploads[i].bytes == result.shading.bulk_bytes,
+                  "Gain-limited cache restored different shading");
+        }
+        check(shading == 1 && scanner_log::contains(logfile, "Calibration: reused"),
+              "Gain-limited cache did not restore one final shading table");
+    }
+}
+
 // Calibration lamp lead (software policy, 2,100 ms): credit bounds and the
 // conditions under which acquire_scan() grants it. Synthetic cases.
 void test_lamp_credit_rules()
@@ -1152,6 +1219,7 @@ int main(int argc, char** argv)
         test_early_cancel(argv[1]);
         test_cancel_cleanup_faults(argv[1]);
         test_cached_calibration(argv[1]);
+        test_afe_limit_cache(argv[1]);
     } catch (const std::exception& error) {
         std::fprintf(stderr, "FAILED: %s\n", error.what());
         return 1;

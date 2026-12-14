@@ -354,18 +354,31 @@ int acquire_scan(ScanJournal& journal, ScanUsbTransactions& usb,
     if (!cached) {
         // The gains of a calibration that stopped early are only values reached so far.
         const bool calibrated = owner.calibration().phase() == CalibrationPhase::COMPLETE;
-        std::snprintf(report, sizeof report, "Calibration: %s; AFE gains %u %u %u, offsets %d %d %d%s",
+        // Report independent causes, including limits latched in an earlier
+        // offset probe. A gain ceiling is not the same as ADC clipping.
+        static const char* const channels[] = {"-", "R", "G", "RG", "B", "RB", "GB", "RGB"};
+        char calibration_report[384];
+        const auto& white = feedback.white_levels();
+        std::snprintf(calibration_report, sizeof calibration_report,
+                  "Calibration: %s; AFE gains %u %u %u, offsets %d %d %d; "
+                  "white peaks at gain 0 (RGB; 0 if unavailable): %u %u %u; "
+                  "gain target beyond PGA maximum: %s; white saturated at minimum gain: %s; "
+                  "offset out of range: %s%s",
                   calibrated ? "performed" : "not completed",
                   feedback.gains()[0], feedback.gains()[1], feedback.gains()[2],
                   feedback.offsets()[0], feedback.offsets()[1], feedback.offsets()[2],
-                  feedback.clamped() ? "  (CLAMPED: image quality is suspect)" : "");
-        logging::log(feedback.clamped() ? logging::Level::Warning : logging::Level::Info,
-                     "scan", report);
+                  white[0], white[1], white[2], channels[feedback.gain_limit_mask()],
+                  channels[feedback.white_saturation_mask()], channels[feedback.offset_limit_mask()],
+                  feedback.has_quality_risk() ? " (image quality may be affected)" : "");
+        logging::log(feedback.has_quality_risk() ? logging::Level::Warning : logging::Level::Info,
+                     "scan", calibration_report);
     }
 
     if (result.disposition == ScanDisposition::COMPLETE) {
         if (!cached && completed && supports_calibration_reuse(area, image) &&
-            !feedback.clamped() && owner.calibration().phase() == CalibrationPhase::COMPLETE) {
+            !feedback.has_quality_risk() && owner.calibration().phase() == CalibrationPhase::COMPLETE) {
+            // A gain ceiling alone leaves the measured shading usable. Keep
+            // all other completion and live-admission requirements unchanged.
             completed->area = area;
             completed->mode = image;
             completed->afe = feedback.final_words();

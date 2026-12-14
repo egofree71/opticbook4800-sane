@@ -243,7 +243,11 @@ Successive scans with the same hardware mode and optical profile can reuse the
 calibration. The backend retains one final AFE/shading result per handle and
 attachment, restores it explicitly and checks a fresh admission. Connection or
 state loss, an unsuccessful acquisition or a close invalidates the reuse. There
-is no evidence for a universal recalibration timeout.
+is no evidence for a universal recalibration timeout. A completed calibration
+whose only AFE limit is an unreachable gain target remains eligible for reuse:
+its shading table was measured at the selected gain. Saturation at minimum gain
+or any out-of-range offset still prevents caching. All existing admission and
+invalidation rules apply.
 
 ### Shading table format
 
