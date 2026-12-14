@@ -78,7 +78,7 @@ public:
 
     /** True if any AFE limit was encountered during feedback. */
     bool clamped() const noexcept { return gain_limit_mask_ || has_quality_risk(); }
-    /** True if saturation or an out-of-range offset may have clipped image data. */
+    /** True if saturation or an out-of-range offset may have clipped or reduced the usable signal range. */
     bool has_quality_risk() const noexcept { return offset_limit_mask_ || white_saturation_mask_; }
     /** RGB channel masks (bits 0..2), latched for the whole feedback sequence. */
     unsigned gain_limit_mask() const noexcept { return gain_limit_mask_; }

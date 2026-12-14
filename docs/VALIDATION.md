@@ -21,6 +21,22 @@ the limits below.
 | Buttons | The four sensors exercised through a polling frontend. | Report retention and queue depth unknown. |
 | Client compatibility | Book Scan and XSane smoke checks: three GOOD / `SCAN_RESTED` cycles, including binary mode. | Exact threshold settings and appearance cannot be inferred from the logs. |
 
+### AFE-limit maintenance (14 December 2026)
+
+A locally installed DEB containing runtime revision
+`opticbook4800-scan 2026-12-14 afe-limits` was exercised on Linux Mint 22.3
+with Book Scan: a Color 100-dpi preview, three selected-area Color 300-dpi
+scans, and one Gray 300-dpi scan. All five reported `GOOD` and `SCAN_RESTED`,
+without warnings or errors. Calibration was performed for the preview,
+first Color 300-dpi scan and Gray scan, and reused for the second and third
+Color 300-dpi scans. No AFE limit was reported. The three Color 300-dpi
+acquisitions took 9.446, 7.568 and 7.556 seconds respectively (1.884 seconds
+saved on average by reuse). The measured white peaks and gain codes were
+consistent with the earlier reference. This is log-based evidence of the
+normal path, not a pixel-level image comparison or validation of the final
+reference package bytes. Physical reuse with a gain ceiling remains to be
+checked on an affected scanner, including image quality over a long session.
+
 ## Comparison with the manufacturer's Windows software
 
 A comparative campaign on one scanner covered 76 acquisition outcomes: 72

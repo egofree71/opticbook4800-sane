@@ -78,12 +78,16 @@ minimum gain (16-bit ADC units), and affected channels for each limit (`-`
 means none). A zero white peak is unavailable or unlit; consult the completion
 status and any error diagnostics. In earlier versions, all AFE limits were
 reported as `CLAMPED: image quality is suspect`.
+The summary is available in `scanner.log`, or in the console with
+`SANE_DEBUG_OPTICBOOK4800=2`. Limits are recorded across the entire
+feedback sequence; the displayed offsets are the final values, so an offset
+limit can be reported even when the final offset is within range.
 
 An unreachable gain target alone is informational: the gain is at its hardware
 ceiling, and a successfully built shading table compensates the measured white
 level. A low optical signal can still reduce image quality, and shading cannot
 recover lost detail. Minimum-gain saturation or offset limits remain
-warnings and prevent calibration reuse. If images have noise, a colour cast or
+warnings and prevent calibration reuse. If images have noise, a color cast or
 clipping, report the calibration summary together with the scan settings.
 
 ## Reporting a problem
