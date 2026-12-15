@@ -21,6 +21,13 @@ the limits below.
 | Buttons | The four sensors exercised through a polling frontend. | Report retention and queue depth unknown. |
 | Client compatibility | Book Scan and XSane smoke checks: three GOOD / `SCAN_RESTED` cycles, including binary mode. | Exact threshold settings and appearance cannot be inferred from the logs. |
 
+### Real-world book digitization
+
+The maintainer digitized a complete 428-page book using the Linux backend
+and Book Scan, without encountering any operational issues. This practical
+end-to-end use complements the targeted physical tests; it was not a
+controlled endurance campaign.
+
 ### AFE-limit maintenance (14 December 2026)
 
 A locally installed DEB containing runtime revision
